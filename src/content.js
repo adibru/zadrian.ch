@@ -4,7 +4,7 @@ const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo
 const SCENERY = ['none', 'school', 'campus', 'factory', 'containers', 'team', 'towers'];
 
 const BAGS = ['backpack', 'shoulder bag'];
-const DETAILS = ['planes', 'mountains', 'gotthard tunnel', 'full terrace', 'empty stands', 'masks', 'tower PC', 'laptop', 'home office'];
+const DETAILS = ['planes', 'mountains', 'gotthard tunnel', 'customer project', 'platform', 'full terrace', 'empty stands', 'masks', 'tower PC', 'laptop', 'home office'];
 const ROUNDS = ['Games', 'Playoffs', 'Relegation'];
 const TROPHIES = ['flags', 'diplomas', 'cap'];
 const COLOUR = /^#[0-9a-f]{6}$/i;

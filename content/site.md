@@ -48,5 +48,9 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Games by league: Games by league, playoffs included
 - Total: In total
 - Tunnel: San Gottardo
+- Project: Customer project
+- Project steps: Plan, Build, Handover
+- Layers: Kubernetes, Open source, Customer platform
+- Platform: Platform engineering
 - Milestone: Milestone
 - Months: January February March April May June July August September October November December

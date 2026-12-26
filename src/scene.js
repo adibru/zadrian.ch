@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { LIGHT, NOISE, conifer, foliage, grass, gravel, leafy, soil } from './nature.js';
 import { aiStory } from './story.js';
+import PUZZLE, { crew, helm } from './puzzle.js';
 import { DETAIL, bake, backNumber, bookGeometry, buildScenery, box, container, drawBanner, drawSign, group, kit, mesh, player, put, signTexture, trophy } from './models.js';
 
 const S = 30;
@@ -341,6 +342,14 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   const enginePaint = kit(mainWagons[0].e.colour ?? '#1e5a96', {}), mainEngine = engine(enginePaint);
   const deck = group(box(1.9, .18, 4, '#b98a56', 0, .68, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...[-1.9, -.95, 0, .95, 1.9].flatMap(z => [-.9, .9].map(x => box(.07, .85, .07, '#d2232f', x, 1.18, z))), box(.09, .09, 3.9, '#d2232f', -.9, 1.6, 0), box(.09, .09, 3.9, '#d2232f', .9, 1.6, 0), ...wheels());
   bake(deck);
+  // Your crew rides behind you and grows with every project. It stays at Puzzle when that job ends.
+  const crewCar = deck.clone(), wheel = helm(), first = mainWagons[0].e, stays = mainWagons.find(w => w.e.org !== first.org)?.e.start ?? Infinity;
+  const work = entries.filter(e => e.main && e.lane === 'work' && e.org === first.org), stops = work.flatMap(e => e.details.filter(d => PUZZLE[d.kind]).map(d => d.t));
+  const aboard = crew([first.start + .45, first.start + .5, ...[...work.slice(1).map(e => e.start), ...stops].sort((a, b) => a - b).flatMap(t => [t, t + .05])].slice(0, 8));
+  crewCar.add(aboard.object);
+  wheel.object.position.set(.42, .77, -1.15);
+  deck.add(wheel.object);
+  scene.add(crewCar);
   scene.add(mainEngine, deck, ...mainWagons.map(w => w.car));
 
   // ---------- School: a path of books. Each stack grows as you reach it, so the climb is the learning.
@@ -390,12 +399,13 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   const swiss = trophies.filter(x => x.e.lane === 'hockey');
 
   // ---------- Details of the time
-  const details = entries.flatMap(e => e.details.filter(d => DETAIL[d.kind]).map(d => {
-    const { object, update, road } = DETAIL[d.kind]({ labels });
+  const DETAILS = { ...DETAIL, ...PUZZLE };
+  const details = entries.flatMap(e => e.details.filter(d => DETAILS[d.kind]).map(d => {
+    const { object, update, road } = DETAILS[d.kind]({ labels });
     object.position.add(at(d.t));
     scene.add(object);
     if (road) { road.updateWorldMatrix(true, false); meadow.clear(road.matrixWorld); }
-    return { object, update, range: d.kind === 'planes' ? 60 : 190 };
+    return { object, update, t: d.t, range: d.kind === 'planes' ? 60 : 190 };
   }));
   const maskFrom = Math.min(Infinity, ...entries.flatMap(e => e.details.filter(d => d.kind === 'masks').map(d => d.t)));
 
@@ -502,6 +512,13 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       // The main train waits at the end of the ice, then carries you
       const ride = Math.max(t, HAND + .02);
       place(deck, ride, mainU);
+      const left = smooth((t - stays) / .12), join = smooth((t - first.start - .3) / .12) * (1 - left);
+      crewCar.visible = wheel.object.visible = join > .01;
+      crewCar.scale.setScalar(Math.max(.01, join));
+      wheel.object.scale.setScalar(Math.max(.01, join));
+      wheel.turn(Math.sin(t * 9) * .7);
+      place(crewCar, ride - LEN, mainU);
+      aboard.update(t, time, left);
       let head = ride + LEN;
       for (const { e, car } of [...mainWagons].reverse()) {
         const k = e === mainWagons[0].e ? 1 : smooth((t - e.start + .05) / .12);
@@ -516,7 +533,8 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       office.visible = board >= .98;
       office.position.copy(deck.position);
       office.position.y = 1;
-      office.rotation.y = Math.PI - .5;
+      office.position.x -= .38 * join;
+      office.rotation.y = Math.PI - .5 * (1 - join * .7);
       office.userData.up.rotation.y = Math.sin(time * .8) * .12;
 
       // Side trains run beside you and wait at the ends of their track
@@ -552,7 +570,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
         x.object.visible = Math.abs(x.object.position.z - cz(t)) < 170;
         if (x.object.visible) x.update(time, smooth((t - x.t + .03) / .1));
       }
-      for (const { object, update, range } of details) { object.visible = Math.abs(object.position.z - cz(t)) < range; if (object.visible) update?.(time); }
+      for (const { object, update, range, t: when } of details) { object.visible = Math.abs(object.position.z - cz(t)) < range; if (object.visible) update?.(time, t - when); }
       story?.update(t, time);
       for (const { g, update } of animated) { g.visible = Math.abs(g.position.z - cz(t)) < 190; if (g.visible) update?.(time); }
 

@@ -226,11 +226,12 @@ Integrated an acquired company into the department and led a full website redesi
 - Sign: PUZZLE ITC
 - Logo: puzzle
 - Detail: 2020-10, home office
+- Detail: 2021-10, customer project
 - Story: 2022-11, ChatGPT is released
 - Colour: #1e5a96
 - Scenery: containers
 
-Helped customers move to container platforms and migrate their workloads, on their own servers or in the cloud. Also product owner of APPUiO from June 2020 to June 2024.
+Consulted companies and led projects to build platforms based on Kubernetes, with a focus on open source. Also product owner of APPUiO from June 2020 to June 2024.
 
 ### Division co-lead
 
@@ -239,6 +240,7 @@ Helped customers move to container platforms and migrate their workloads, on the
 - Shown as: April 2023 to February 2026
 - Main track: yes
 - Sign: CO-LEAD
+- Detail: 2024-10, platform
 - Logo: puzzle
 - Colour: #1e5a96
 - Scenery: team
