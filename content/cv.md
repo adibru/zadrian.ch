@@ -155,6 +155,7 @@ The most productive years, with 41 points in the 2016/17 season.
 - Stop: 2019-11 to 2020-04, WINTERTHUR, On loan at EHC Winterthur: 14 games, 9 points
 - Stop logo: ehc-winterthur
 - Stop colours: #c8202f #ffffff
+- Stop number: 79
 - Games: Swiss League, 37 games, 5 goals, 7 assists
 - Playoffs: Swiss League, 1 game, 0 goals, 0 assists
 - Games: Cup and national team, 2 games, 0 goals, 0 assists
