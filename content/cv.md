@@ -165,9 +165,9 @@ Return to the club of the junior years. The figures include the loan. Retired in
 
 ## School
 
-### IT systems engineering
+### IT systems engineer apprenticeship
 
-- Organisation: Mechatronik Schule Winterthur
+- Organisation: msw Winterthur
 - Dates: 2003-08 to 2007-06
 - Shown as: 2003 to 2007
 - Sign: IT
