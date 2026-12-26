@@ -1,0 +1,364 @@
+// The 3D scene. One axis is time: a point at date t lies at z = -(t - FROM) * S.
+// The hockey ice runs down the middle, school tracks on the left, side jobs on the right.
+import * as T from 'three';
+import { buildScenery, box, group, mesh, player, put, signTexture } from './models.js';
+
+const S = 30;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
+const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const ICE_HALF = 3.6, FLAT = 21;
+
+export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
+  const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  R.shadowMap.enabled = true;
+  host.append(R.domElement);
+  await Promise.race([document.fonts.load('800 60px "Saira Condensed"'), new Promise(r => setTimeout(r, 2000))]).catch(() => {});
+
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .3, 1600);
+  scene.fog = new T.Fog('#ffffff', 50, 170);
+  const hemi = new T.HemisphereLight('#ffffff', '#9fb6c8', 1.15), sun = new T.DirectionalLight('#fff3de', 2.6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.bias = -.0008;
+  sun.shadow.normalBias = .05;
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 34, bottom: -26, near: 1, far: 100 });
+  scene.add(hemi, sun, sun.target);
+
+  const cx = t => 6 * Math.sin((t - FROM) * .5), cz = t => -(t - FROM) * S;
+  const at = (t, u = 0, y = 0) => new T.Vector3(cx(t) + u, y, cz(t));
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const std = (color, o) => new T.MeshStandardMaterial({ color, roughness: .8, ...o });
+
+  // The sideways place of each track. The main work track leaves the right side and takes the middle.
+  const side = { school: () => -7.8, work: { 1: () => 7.8, 2: () => 11.6, 3: () => 7.8 } };
+  const mainU = t => mix(5.4, 0, smooth((t - HAND) / .75));
+  const trackU = e => (e.main ? mainU : e.lane === 'school' ? side.school : side.work[e.row]);
+
+  function strip(a, b, u0, u1, y, material, u = () => 0) {
+    const n = Math.max(2, Math.ceil((b - a) * 16)), p = [], uv = [], ix = [];
+    for (let i = 0; i <= n; i++) {
+      const t = mix(a, b, i / n);
+      for (const [o, k] of [[u0, 0], [u1, 1]]) { const q = at(t, u(t) + o, y); p.push(q.x, q.y, q.z); uv.push(k, i / n); }
+      if (i < n) { const j = i * 2; ix.push(j, j + 1, j + 2, j + 1, j + 3, j + 2); }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const o = new T.Mesh(g, material);
+    o.receiveShadow = true;
+    scene.add(o);
+    return o;
+  }
+
+  // ---------- Ice, with skate marks, years and club names painted in
+  const START = FROM - 1.2;
+  const marks = signTexture(512, 1024, (c, w, h) => {
+    c.fillStyle = '#e3f3fa';
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 150; i++) {
+      c.strokeStyle = `rgba(${rnd() < .5 ? '255,255,255' : '120,170,200'},${.15 + rnd() * .35})`;
+      c.lineWidth = 1 + rnd() * 1.6;
+      const x = rnd() * w, y = rnd() * h, b = rnd() * 160 - 80;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + b, y + 90, x + b * .4, y + 200 + rnd() * 160);
+      c.stroke();
+    }
+  });
+  marks.wrapT = T.RepeatWrapping;
+  marks.repeat.set(1, Math.round((ICE - START) * 2));
+  strip(START, ICE, -ICE_HALF, ICE_HALF, 0, std('#ffffff', { map: marks, roughness: .18, metalness: .1 }));
+  const paint = c => std(c, { roughness: .3, transparent: true, opacity: .85 });
+  const word = (text, color, t, len, half, u) => strip(t, t + len, -half, half, .03, std('#ffffff', {
+    transparent: true, opacity: .85, depthWrite: false,
+    map: signTexture(1024, 400, (c, w, h) => {
+      let f = 360;
+      do { f -= 8; c.font = `800 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; } while (c.measureText(text).width > w - 50);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = color;
+      c.fillText(text, w / 2, h / 2 + 8);
+    }),
+  }), u);
+  for (let y = Math.ceil(FROM); y <= TO; y++) {
+    if (y < ICE) { strip(y, y + .012, -3.5, 3.5, .025, paint('#d2232f')); word(String(y), '#d2232f', y + .03, .07, 2.4); }
+    else word(String(y), '#0d1f3c', y, .08, 2.2, () => -4.2);
+  }
+
+  // Club gates: you skate through one each time the jersey changes, then it sinks out of the view
+  const light = c => { const { r, g, b } = new T.Color(c); return .2126 * r + .7152 * g + .0722 * b; };
+  const readable = (ink, ground) => { const [a, b] = [light(ink), light(ground)].sort((x, y) => y - x); return (a + .05) / (b + .05) >= 3 ? ink : '#ffffff'; };
+  const clubs = entries.filter(e => e.lane === 'hockey'), gates = [];
+  for (const e of clubs) {
+    const [a, b] = e.colours, g = group(box(.5, 5, .5, a, -4.7, 2.5, 0), box(.5, 5, .5, a, 4.7, 2.5, 0), box(9.9, .22, .6, b, 0, 5.95, 0));
+    g.add(new T.Mesh(new T.BoxGeometry(9.9, 1.5, .3), std('#ffffff', { map: signTexture(1320, 200, (c, w, h) => {
+      c.fillStyle = a;
+      c.fillRect(0, 0, w, h);
+      c.font = `800 ${h * .86}px "Saira Condensed","Arial Narrow",sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = readable(b, a);
+      c.fillText(e.sign, w / 2, h * .54);
+    }) })));
+    g.children[3].position.y = 5.1;
+    g.children.forEach(o => { o.castShadow = true; });
+    g.position.copy(at(e.start + .14));
+    scene.add(g);
+    gates.push({ g, t: e.start + .14 });
+  }
+
+  // The end of the ice: the boards of a rink, and the skates left on a bench
+  const bend = group();
+  for (let i = -5; i <= 5; i++) if (i < 2) {
+    const x = i * .72, b = group(box(.74, 1.1, .16, '#ffffff', 0, .55, 0), box(.74, .2, .2, '#f2c21b', 0, .12, 0), box(.74, .12, .22, '#1c4fa0', 0, 1.12, 0));
+    bend.add(put(b, x, 0, 0));
+  }
+  scene.add(put(bend, cx(ICE), 0, cz(ICE + .015)));
+  const skate = () => group(box(.34, .55, .36, '#14181f', 0, .3, -.1), box(.34, .26, .72, '#14181f', 0, .1, .06), box(.06, .13, .8, '#dfe8ee', 0, -.1, .06));
+  scene.add(put(group(box(3, .16, .8, '#b98a56', 0, .75, 0), box(.16, .75, .7, '#6d7787', -1.1, .37, 0), box(.16, .75, .7, '#6d7787', 1.1, .37, 0), put(skate(), -.4, 1, 0, .3), put(skate(), .4, 1, 0, -.2)), cx(ICE) - 3.2, 0, cz(ICE + .09), .35));
+
+  // ---------- Land: snow while there is ice, meadow after it
+  const wave = (x, z) => Math.sin(x * .13 + z * .05) * .5 + Math.sin(z * .11 - x * .07 + 2) * .3 + Math.sin(x * .31 + z * .23) * .2;
+  const dateOf = z => FROM - z / S;
+  const height = (u, z) => {
+    const a = Math.abs(u), iced = dateOf(z) < ICE + .01;
+    if (a < 4) return iced ? -.4 : -.06;
+    if (a < 5.8) return dateOf(z) < ICE - .12 ? .22 : -.05;
+    if (a < FLAT) return -.05;
+    const tall = 1 + .55 * Math.sin(z * .012 + 1);
+    return Math.pow(Math.min(a - FLAT, 80), 1.12) * .4 * tall * (.75 + wave(u * .8, z) * .75);
+  };
+  const green = (u, z) => clamp((dateOf(z) - ICE - .02 + wave(u, z) * .18) * 2.2, 0, 1) * clamp((62 - Math.abs(u) + wave(u * 2, z) * 10) / 16, 0, 1);
+  {
+    const half = [3.4, 4.4, 5.4, 6.6, 10, 15, 20, 24, 29, 36, 45, 58, 76, 100, 140, 210, 330, 520], U = [...half.map(x => -x).reverse(), ...half];
+    const p = [], col = [], ix = [], z0 = 90, z1 = cz(TO) - 330, rows = Math.round((z0 - z1) / 3.4), a = new T.Color(), b = new T.Color();
+    for (let r = 0; r <= rows; r++) {
+      const z = mix(z0, z1, r / rows);
+      U.forEach((u, k) => {
+        const j = Math.abs(u) > FLAT ? (rnd() - .5) * 3 : 0;
+        a.set('#f3f8fb').lerp(b.set(wave(u * 3, z * 3) > .1 ? '#8fc06a' : '#7fb45f'), green(u, z));
+        p.push(cx(dateOf(z)) + u + j, height(u, z), z + j);
+        col.push(a.r, a.g, a.b);
+        if (r < rows && k < U.length - 1) { const i = r * U.length + k, n = i + U.length; ix.push(i, i + 1, n, i + 1, n + 1, n); }
+      });
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    g.setIndex(ix);
+    g.computeVertexNormals();
+    const land = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: true }));
+    land.receiveShadow = true;
+    scene.add(land);
+  }
+  const dummy = new T.Object3D();
+  {
+    const n = 760, parts = [[new T.ConeGeometry(1.5, 2.6, 7), '#2f6158', 1.9], [new T.ConeGeometry(1.1, 2.2, 7), '#3c7468', 3.3], [new T.ConeGeometry(.75, 1.7, 7), '#ffffff', 4.5], [new T.CylinderGeometry(.22, .28, 1, 6), '#6a4f3d', .4]];
+    const all = parts.map(([g, c], i) => { const m = new T.InstancedMesh(g, std(c, { flatShading: true }), n); m.castShadow = i < 3; m.frustumCulled = false; scene.add(m); return m; }), c = new T.Color();
+    for (let k = 0; k < n; k++) {
+      const z = 40 - rnd() * (-cz(TO) + 190), u = (rnd() < .5 ? 1 : -1) * (FLAT + 4 + Math.pow(rnd(), 1.6) * 44), s = .7 + rnd() * .9;
+      all.forEach((m, i) => {
+        dummy.position.set(cx(dateOf(z)) + u, height(u, z) + parts[i][2] * s - .2, z);
+        dummy.scale.setScalar(s);
+        dummy.rotation.set(0, k, 0);
+        dummy.updateMatrix();
+        m.setMatrixAt(k, dummy.matrix);
+      });
+      all[2].setColorAt(k, c.set(dateOf(z) < ICE + .3 ? '#f4fafc' : k % 5 ? '#5c9a72' : '#f3a9bd'));
+    }
+  }
+
+  // ---------- Railway tracks. Rails lie only where an entry runs, so two tracks side by side mean two things at once.
+  const END = TO + 5, rails = entries.filter(e => e.lane !== 'hockey');
+  const sleepers = [], steel = std('#4b5666', { roughness: .35, metalness: .4 }), bed = std('#8d97a3');
+  const mainEnd = Math.max(...rails.filter(e => e.main).map(e => e.end ?? END));
+  const lines = [[HAND - .05, mainEnd, mainU], ...rails.filter(e => !e.main).map(e => [e.start, e.end ?? END, trackU(e)])];
+  for (const [a, b, u] of lines) {
+    strip(a, b, -1.25, 1.25, .02, bed, u);
+    for (const o of [-.62, .62]) strip(a, b, o - .06, o + .06, .2, steel, u);
+    for (let t = a; t < b; t += .95 / S) sleepers.push([t, u]);
+    if (b < END) scene.add(put(group(box(2, .9, .3, '#d2232f', 0, .75, 0), box(.2, 1, .8, '#39465a', -.6, .5, -.4), box(.2, 1, .8, '#39465a', .6, .5, -.4)), cx(b) + u(b), 0, cz(b)));
+  }
+  {
+    const m = new T.InstancedMesh(new T.BoxGeometry(1.9, .12, .34), std('#6a4f3d'), sleepers.length);
+    sleepers.forEach(([t, u], i) => { dummy.position.copy(at(t, u(t), .08)); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); });
+    m.receiveShadow = true;
+    m.frustumCulled = false;
+    scene.add(m);
+  }
+
+  // ---------- Trains: engine first, wagons behind. The main train has an open car at the end for you.
+  const COLOUR = { school: ['#1c4fa0', '#ffffff'], work: ['#f2b51b', '#0d1f3c'] };
+  const wheels = () => [-1.3, 1.3].flatMap(z => [-.62, .62].map(x => { const w = mesh(new T.CylinderGeometry(.3, .3, .14, 14), '#2a3342', x, .3, z); w.rotation.z = Math.PI / 2; return w; }));
+  const wagon = ([c, ink], text) => {
+    const g = group(box(1.9, 1.75, 4.1, c, 0, 1.42, 0), box(1.7, .2, 3.9, '#e9eef2', 0, 2.38, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...wheels());
+    const map = signTexture(740, 230, (k, w, h) => {
+      k.fillStyle = c;
+      k.fillRect(0, 0, w, h);
+      let f = 190;
+      do { f -= 6; k.font = `800 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; } while (k.measureText(text).width > w - 40);
+      k.fillStyle = ink;
+      k.textAlign = 'center';
+      k.textBaseline = 'middle';
+      k.fillText(text, w / 2, h / 2 + 6);
+    });
+    for (const x of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(3.7, 1.15), std('#ffffff', { map })); m.position.set(x * .965, 1.5, 0); m.rotation.y = x * Math.PI / 2; g.add(m); }
+    return g;
+  };
+  const engine = ([c]) => group(box(1.9, 1.9, 3.4, c, 0, 1.5, .3), box(1.84, 1.1, .9, c, 0, 1.1, -1.8), box(1.7, .75, .1, '#1b2a40', 0, 1.95, -1.42), box(1.94, .6, 1.9, '#1b2a40', 0, 1.9, .4), box(1.95, .16, 4, '#ffffff', 0, 1.12, .1), box(1.6, .2, 3, '#e9eef2', 0, 2.52, .3), box(1.6, .25, 4, '#39465a', 0, .48, 0), ...wheels(), box(.06, .7, .06, '#39465a', 0, 2.95, .4), box(1.3, .06, .1, '#39465a', 0, 3.3, .4));
+  const LEN = 4.45 / S;
+  const place = (o, t, u) => {
+    const a = at(t + .04, u(t + .04)), b = at(t - .04, u(t - .04));
+    o.position.copy(a).add(b).multiplyScalar(.5);
+    o.position.y = .2;
+    o.lookAt(b.x, .2, b.z);
+  };
+  const sideTrains = rails.filter(e => !e.main).map(e => {
+    const cars = [wagon(COLOUR[e.lane], e.sign), engine(COLOUR[e.lane])];
+    scene.add(...cars);
+    return { e, cars, u: trackU(e) };
+  });
+  const mainWagons = rails.filter(e => e.main).map(e => ({ e, car: wagon(COLOUR.work, e.sign) }));
+  const mainEngine = engine(['#d2232f']);
+  const deck = group(box(1.9, .18, 4, '#b98a56', 0, .68, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...[-1.9, -.95, 0, .95, 1.9].flatMap(z => [-.9, .9].map(x => box(.07, .85, .07, '#d2232f', x, 1.18, z))), box(.09, .09, 3.9, '#d2232f', -.9, 1.6, 0), box(.09, .09, 3.9, '#d2232f', .9, 1.6, 0), ...wheels());
+  scene.add(mainEngine, deck, ...mainWagons.map(w => w.car));
+
+  // ---------- Buildings beside each start
+  const animated = rails.filter(e => e.scenery !== 'none').map(e => {
+    const s = e.lane === 'school' ? -1 : 1, g = new T.Group(), update = buildScenery(g, e, s);
+    g.position.copy(at(e.start + .2, s * (e.lane === 'school' ? 15.5 : 18)));
+    scene.add(g);
+    return { g, update };
+  });
+
+  // ---------- Sky and snow
+  const sky = new T.Mesh(new T.SphereGeometry(700, 32, 20), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() } },
+    vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'uniform vec3 a,b;varying vec3 p;void main(){float k=smoothstep(-.02,.5,p.y);gl_FragColor=vec4(mix(b,a,k),1.);\n#include <colorspace_fragment>\n}',
+  }));
+  sky.renderOrder = -1;
+  scene.add(sky);
+  const flakes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#ffffff', size: .17, transparent: true, depthWrite: false }));
+  flakes.geometry.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 700 }, () => [rnd() * 60 - 30, rnd() * 26, rnd() * 60 - 40]).flat(), 3));
+  flakes.frustumCulled = false;
+  scene.add(flakes);
+  const SKY = [[FROM, '#6fb1de', '#fde0c8'], [FROM + 4, '#3897dc', '#d3eefb'], [FROM + 8, '#5279a8', '#e2e8ee'], [FROM + 12, '#4a86bd', '#fbe3c4'], [ICE - .6, '#54719a', '#d5dce6'], [HAND, '#67a9d6', '#ffe9cf'], [HAND + 2, '#4ba3dd', '#e6f4e2'], [TO, '#2f86d6', '#dff1fb']].map(([t, a, b]) => [t, new T.Color(a), new T.Color(b)]);
+
+  // ---------- The line your skates leave
+  const trail = strip(FROM, ICE - .03, -.07, .07, .04, new T.MeshBasicMaterial({ color: '#d2232f' }));
+  trail.frustumCulled = false;
+
+  // ---------- You, and the team around you
+  const me = player('#24509c', '#ffffff'), office = player('#0d1f3c', '#e9eef2', { coat: true });
+  const mates = [[-2.2, .1], [2, .17], [-1.2, .3], [2.3, -.07]].map(([u, d]) => ({ u, d, p: player('#24509c', '#ffffff') }));
+  scene.add(me, office, ...mates.map(m => m.p));
+  const jersey = (p, t) => { const c = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0]; p.userData.A.color.set(c.colours[0]); p.userData.B.color.set(c.colours[1]); };
+  const skateTo = (p, t, u, phase) => {
+    const d = p.userData, k = Math.sin(t * S * .55 + phase);
+    p.position.copy(at(t, u, .02));
+    p.rotation.y = Math.PI - Math.atan2(cx(t + .01) - cx(t - .01), .02 * S);
+    d.L.rotation.x = k * .6;
+    d.r.rotation.x = -k * .6;
+    d.up.rotation.x = .32;
+    d.up.rotation.z = k * .1;
+    jersey(p, t);
+  };
+
+  let W = 1, H = 1, wide = false, time = 0;
+  const resize = () => {
+    const r = host.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    W = r.width;
+    H = r.height;
+    wide = innerWidth >= 820;
+    R.setSize(W, H, false);
+    cam.aspect = W / H;
+    cam.fov = W / H < 1 ? 56 : 45;
+    cam.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(host);
+  resize();
+  const from = new T.Vector3(), look = new T.Vector3(), v = new T.Vector3();
+
+  return {
+    render(t, intro, dt) {
+      time += dt;
+      const onIce = Math.min(t, ICE - .03), board = smooth((t - HAND + .1) / .22);
+
+      // Skaters. The team stops at the end of the ice and you go on.
+      skateTo(me, onIce, 0, 0);
+      trail.geometry.setDrawRange(0, Math.floor(clamp((t - FROM) / (ICE - .03 - FROM), 0, 1) * trail.geometry.index.count / 6) * 6);
+      for (const { g, t: when } of gates) { g.position.y = -7 * smooth((t - when - .06) / .16); g.visible = g.position.y > -6.9; }
+      const step = at(HAND + .02, mainU(HAND), 1);
+      me.position.lerp(step, board);
+      me.position.y += Math.sin(board * Math.PI) * 1.8;
+      me.visible = board < .98;
+      mates.forEach(({ u, d, p }, i) => skateTo(p, Math.min(t + d, ICE - .05 - i * .035), u + Math.sin(t * 5 + i) * .3, i * 2));
+
+      // The main train waits at the end of the ice, then carries you
+      const ride = Math.max(t, HAND + .02);
+      place(deck, ride, mainU);
+      let head = ride + LEN;
+      for (const { e, car } of [...mainWagons].reverse()) {
+        const k = e === mainWagons[0].e ? 1 : smooth((t - e.start + .05) / .12);
+        car.visible = k > .01;
+        car.scale.setScalar(Math.max(.01, k));
+        place(car, head, mainU);
+        head += LEN * k;
+      }
+      place(mainEngine, head, mainU);
+      office.visible = board >= .98;
+      office.position.copy(deck.position);
+      office.position.y = 1;
+      office.rotation.y = Math.PI - .5;
+      office.userData.up.rotation.y = Math.sin(time * .8) * .12;
+
+      // Side trains run beside you and wait at the ends of their track
+      const tags = [];
+      for (const { e, cars, u } of sideTrains) {
+        const near = t > e.start - 5 && t < (e.end ?? END) + 1.5;
+        cars.forEach(c => { c.visible = near; });
+        if (!near) continue;
+        const p = clamp(t + .12, e.start + LEN * .6, (e.end ?? END) - LEN * 1.7);
+        cars.forEach((c, i) => place(c, p + i * LEN, u));
+        if (t >= e.start && (e.end === null || t < e.end)) tags.push({ entry: e, at: at(p, u(p), 3.6) });
+      }
+      for (const { g, update } of animated) { g.visible = Math.abs(g.position.z - cz(t)) < 190; if (g.visible) update?.(time); }
+
+      // Camera: starts high over the whole valley, then settles behind you
+      const tall = W / H < 1, k = 1 - smooth(intro), back = tall ? 27 : 17, up = tall ? 15 : 9.5;
+      from.set(cx(t - back / S), up, cz(t) + back).add(v.set(0, 26 * k, 26 * k));
+      look.set(cx(t + .3), 1, cz(t) - 9 - 30 * k);
+      cam.position.copy(from);
+      cam.lookAt(look);
+      const off = wide ? mix(170, 220, k) : 0;
+      if (off > 1) cam.setViewOffset(W, H, -off, 0, W, H); else cam.clearViewOffset();
+
+      const i = Math.max(0, SKY.findLastIndex(s => s[0] <= t)), a = SKY[i], b = SKY[Math.min(i + 1, SKY.length - 1)], q = b === a ? 0 : (t - a[0]) / (b[0] - a[0]), un = sky.material.uniforms;
+      un.a.value.copy(a[1]).lerp(b[1], q);
+      un.b.value.copy(a[2]).lerp(b[2], q);
+      scene.fog.color.copy(un.b.value);
+      scene.fog.near = 50 + 60 * k;
+      scene.fog.far = 175 + 200 * k;
+      sky.position.copy(cam.position);
+      sun.target.position.copy(at(t, 0)).add(v.set(0, 0, -6));
+      sun.position.copy(sun.target.position).add(v.set(-14, 28, 14));
+      const cold = clamp((ICE - t) * 2, 0, 1) * .75;
+      flakes.visible = cold > .01;
+      flakes.material.opacity = cold;
+      if (flakes.visible) {
+        flakes.position.copy(at(t, 0));
+        const g = flakes.geometry.attributes.position;
+        for (let n = 1; n < g.array.length; n += 3) { g.array[n] -= dt * (1.4 + (n % 7) * .2); if (g.array[n] < 0) g.array[n] += 26; }
+        g.needsUpdate = true;
+      }
+      R.render(scene, cam);
+      return intro < .7 ? [] : tags.map(({ entry, at: p }) => { p.project(cam); return { entry, x: (p.x + 1) / 2, y: (1 - p.y) / 2 }; });
+    },
+  };
+}

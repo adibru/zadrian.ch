@@ -1,1 +1,51 @@
 # zadrian.ch
+
+Adrian Brunner's CV as a timeline you scroll through. A skater follows a river of ice while school and work run on railway tracks beside it. Tracks that ran in parallel are visible side by side. In May 2020 the ice ends and work becomes the main track.
+
+## Change the content
+
+All text on the site comes from two Markdown files. There is no second copy in the code.
+
+| File | Holds |
+| --- | --- |
+| [`content/cv.md`](content/cv.md) | Name, intro, and every hockey, school and work entry |
+| [`content/site.md`](content/site.md) | Buttons, labels and other small texts |
+
+An entry in `cv.md` looks like this:
+
+```markdown
+### IT Project Manager
+
+- Organisation: Puzzle ITC
+- Dates: 2020-05 to 2023-03
+- Main track: yes
+- Sign: PUZZLE ITC
+- Scenery: containers
+
+One or two sentences about the role.
+```
+
+- **Dates** places the entry on the timeline. Both months count. Use `today` for a current role.
+- **Shown as** (optional) replaces the date text a visitor reads, for example `2019 to 2023` when the months are not worth showing.
+- **Main track** marks what the timeline follows at that date. Exactly one entry is the main track at any time.
+- **Sign** is the short name written into the scene.
+- **Stats** (hockey only) holds regular season games, goals and assists. Points and the career totals are added up from it.
+- **Colours** (hockey only) are the two jersey colours.
+- **Scenery** (school and work) is `none`, `school`, `campus`, `workshop`, `factory`, `containers`, `team` or `towers`.
+- **Lane** (work only) is `2` or `3` for a job that ran beside another one.
+- **To confirm** marks a fact that still needs a check. Visitors see a "to confirm" tag until you delete the line.
+
+The build stops and names the line if something in the Markdown is wrong.
+
+## Run it
+
+```sh
+npm install
+npm run dev     # local site, reloads when you save the Markdown
+npm test        # checks the content
+npm run build   # writes the site to dist/
+```
+
+## Publish
+
+`.github/workflows/site.yml` tests and builds every pull request, and publishes `main` to GitHub Pages. Before the first publish, set **Settings > Pages > Source** to **GitHub Actions**.

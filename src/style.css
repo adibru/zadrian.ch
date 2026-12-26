@@ -1,0 +1,99 @@
+@import '@fontsource/figtree/latin-400.css';
+@import '@fontsource/figtree/latin-600.css';
+@import '@fontsource/saira-condensed/latin-600.css';
+@import '@fontsource/saira-condensed/latin-800.css';
+
+:root{color-scheme:light;--ink:#0d1f3c;--soft:#4a5b76;--ice:#eaf4f9;--line:#c6d8e4;--hockey:#d2232f;--school:#1c4fa0;--work:#f2b51b;--bar:104px;--head:52px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ice);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,h4,.name{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--school);outline-offset:2px}
+[hidden]{display:none!important}
+
+header{position:fixed;inset:0 0 auto;height:var(--head);z-index:5;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px}
+header a{display:flex;align-items:center;min-height:44px;font-weight:600}
+header .name{font-size:24px;text-decoration:none}
+
+/* The ride: a tall page with a stage that stays put while you scroll through time. */
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#scene{position:absolute;inset:var(--head) 0 var(--bar)}
+#scene canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-content:center;font:600 22px "Saira Condensed",sans-serif;pointer-events:none;transition:opacity .6s}
+#load.off{opacity:0}
+#hero::before{content:"";position:absolute;inset:-30vh -160px -30vh -20px;z-index:-1;background:linear-gradient(90deg,#f6fafcf2 45%,#f6fafc00)}
+#hero{z-index:0;position:absolute;left:20px;top:calc(var(--head) + 6vh);width:min(560px,100% - 40px);pointer-events:none}
+#hero h1{font-size:clamp(56px,10vw,120px);line-height:.9}
+#hero p{margin-top:18px;font-size:19px;max-width:34ch}
+#hero .hint{font-weight:600}
+
+#panel{position:absolute;left:20px;top:calc(var(--head) + 20px);width:370px;background:#fff;border-radius:8px;padding:18px 22px 8px}
+#panel .date{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#panel .date strong{font:800 44px/1 "Saira Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#panel .date span{font-weight:600;font-size:15px;text-align:right}
+.track{display:grid;grid-template-columns:14px minmax(0,1fr);gap:0 12px;padding:12px 0;border-top:1px solid var(--line)}
+.date+.track{border:0}
+.track::before{content:"";grid-row:1/span 9;background:var(--c);border-radius:3px}
+.track>*{grid-column:2}
+.track .lane{font-size:14px;font-weight:600;color:var(--soft)}
+.track h2{font-size:21px}
+.track.main h2{font-size:34px}
+.track h2.beside{font-size:21px;margin-top:10px}
+.track p{font-size:15px}
+.track.main p+p{margin-top:6px}
+.stats{font-weight:600}
+.track.off{padding:8px 0;color:var(--soft)}
+.track.off::before{opacity:.25}
+.track h2:nth-of-type(n+2){margin-top:8px}
+.hockey{--c:var(--hockey)}.school{--c:var(--school)}.work{--c:var(--work)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px dashed var(--soft);border-radius:4px;padding:0 6px;color:var(--soft)}
+
+#tags{position:absolute;inset:var(--head) 0 var(--bar);overflow:hidden;pointer-events:none}
+#tags span{position:absolute;left:0;top:0;white-space:nowrap;font:600 17px/1 "Saira Condensed",sans-serif;padding:7px 10px;border-radius:4px;color:#fff;background:var(--school)}
+#tags .work{background:var(--work);color:var(--ink)}
+
+#bar{position:absolute;inset:auto 0 0;height:var(--bar);background:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:0 20px}
+#bar button{width:48px;height:48px;display:grid;place-items:center;background:#fff;border:1.5px solid var(--line);border-radius:6px;color:var(--ink);cursor:pointer;touch-action:manipulation}
+#bar button:hover{border-color:var(--ink)}
+#bar button:disabled{opacity:.35;cursor:default}
+#bar button svg{width:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#chart{display:block;width:100%;height:92px;cursor:pointer;touch-action:none;font:600 13px Figtree,sans-serif;fill:var(--soft)}
+
+#cv{position:relative;background:#fff;padding:96px 20px 72px;scroll-margin-top:0}
+#cv>*{max-width:1200px;margin-inline:auto}
+#cv h2{font-size:52px}
+#cv .draft{margin-top:12px;color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-block:36px 48px}
+.cols h3{font-size:30px;padding-top:12px;border-top:8px solid var(--c)}
+.cols ol{list-style:none;margin:0;padding:0}
+.cols li{padding:18px 0 0}
+.cols h4{font-size:23px}
+.cols .when{color:var(--soft);font-size:15px}
+.cols .org{font-weight:600}
+
+@media(max-width:819px){
+  :root{--bar:88px}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  #hero p{font-size:17px}
+  #panel{left:0;right:0;top:auto;bottom:var(--bar);width:auto;border-radius:0;padding:10px 16px 2px;height:var(--sheet)}
+  :root{--sheet:min(330px,46svh)}
+  #scene,#tags{bottom:calc(var(--bar) + var(--sheet))}
+  #panel{overflow:auto}
+  #panel .date strong{font-size:30px}
+  .track{padding:5px 0}
+  .track.off{padding:3px 0}
+  .track.off{display:flex;gap:12px;align-items:center}
+  .track.off::before{width:14px;height:14px}
+  .track.main h2{font-size:25px}
+  .track h2,.track h2.beside{font-size:18px;margin-top:0}
+  #hero::before{inset:-20vh -40px -60px;background:linear-gradient(#f6fafcf2 70%,#f6fafc00)}
+  .track p{font-size:14px;line-height:1.4}
+  .track:not(.main) .text{display:none}
+  .track p.beside{display:none}
+  .track:not(.main) h2:nth-of-type(n+2){margin-top:4px}
+  #bar{padding:0 10px;gap:8px}
+  #bar button{width:44px}
+  #chart{height:80px}
+}
+@media(max-width:819px) and (max-height:760px){.track .text{display:none}}

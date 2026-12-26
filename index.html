@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{Browser title}}</title>
+<meta name="description" content="{{Search description}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+  <a class="name" href="#ride">{{name}}</a>
+  <a href="#cv">{{Skip link}}</a>
+</header>
+<main>
+  <div id="ride">
+    <div id="stage">
+      <div id="scene" role="img" aria-label="{{Scene}}"></div>
+      <p id="load">{{Loading}}</p>
+      <div id="tags" aria-hidden="true"></div>
+      <div id="hero">
+        <h1>{{name}}</h1>
+        <p>{{intro}}</p>
+        <p class="hint">{{Start hint}}</p>
+      </div>
+      <article id="panel"></article>
+      <nav id="bar">
+        <button id="prev" aria-label="{{Previous}}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <svg id="chart" role="slider" tabindex="0" aria-label="{{Slider}}"></svg>
+        <button id="next" aria-label="{{Next}}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </nav>
+    </div>
+  </div>
+  <div id="cv">
+    <h2>{{Plain CV heading}}</h2>
+    {{draft}}
+    <div class="cols">{{cv}}</div>
+    <p><a href="{{Stats link}}">{{Stats source}}</a></p>
+    <p><a href="#ride">{{Back to start}}</a></p>
+  </div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
