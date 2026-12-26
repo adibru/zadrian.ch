@@ -36,7 +36,7 @@ One or two sentences about the role.
 - **Colour** (school and work) paints the train, the containers and the sign.
 - **Milestone** marks something you reached, as `2023-07, What was reached`. It needs a **Trophy**: `flags`, `diplomas` or `cap`.
 - **Stop** (hockey only) marks a loan within a club's years, as `2019-11 to 2020-04, SIGN, What happened`. A club can have several. **Stop logo**, **Stop colours** and **Stop number** below it belong to that stop.
-- **Stats** (hockey only) holds regular season games, goals and assists. Points and the career totals are added up from it.
+- **Games**, **Playoffs** and **Relegation** (hockey only) hold the figures for one league, as `Swiss League, 90 games, 26 goals, 40 assists`. A club can have several. The club shows the league named first, and the others only count towards the totals. Points, the games per league painted on the ice and the career total are added up from these lines.
 - **Colours** (hockey only) are the two jersey colours.
 - **Scenery** (school and work) is `none`, `school`, `campus`, `factory`, `containers`, `team` or `towers`.
 - **Number** (hockey only) is the jersey number on your back.

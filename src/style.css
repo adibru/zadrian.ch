@@ -73,6 +73,10 @@ header .name{font-size:24px;text-decoration:none}
 .cols h4{font-size:23px}
 .cols .when{color:var(--soft);font-size:15px}
 .cols .org{font-weight:600}
+.cols h3+h4{margin-top:18px}
+.cols h4+.tally{list-style:none;margin:4px 0 24px;padding:0}
+.cols .tally li{margin:0;padding:0}
+.cols .tally li:last-child{font-weight:600}
 
 @media(max-width:819px){
   :root{--bar:88px}

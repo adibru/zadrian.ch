@@ -57,7 +57,7 @@ function drawPanel(t) {
       const extra = lane === main && !e.main;
       if (extra) org.className = 'beside';
       row.append(el('h2', extra ? 'beside' : '', e.title), org);
-      if (e.stats) row.append(el('p', 'stats', e.stats.text));
+      for (const x of e.stats) row.append(el('p', 'stats', x));
       for (const x of e.stops) if (mid >= x.start && mid < x.end) row.append(el('p', 'stats', x.text));
       if (e.text && e.main) row.append(el('p', 'text', e.text));
     }
@@ -181,6 +181,6 @@ requestAnimationFrame(frame);
 
 const logos = import.meta.glob('../content/logos/*', { eager: true, query: '?url', import: 'default' });
 import('./scene.js')
-  .then(m => m.createScene($('scene'), { entries, FROM, TO, HAND, ICE, SHOWN, logoUrl: name => logos[`../content/logos/${name}.svg`] ?? logos[`../content/logos/${name}.png`] }))
+  .then(m => m.createScene($('scene'), { entries, leagues: cv.leagues, total: cv.total, labels, FROM, TO, HAND, ICE, SHOWN, logoUrl: name => logos[`../content/logos/${name}.svg`] ?? logos[`../content/logos/${name}.png`] }))
   .then(s => { scene = s; seenState = ''; $('load').classList.add('off'); })
   .catch(e => { console.error(e); $('load').textContent = labels['No 3D']; });

@@ -58,10 +58,14 @@ test('every logo named in the Markdown has a file', () => {
   for (const e of cv.entries) for (const name of [e.logo, ...e.stops.map(x => x.logo)]) if (name) assert.ok(files.includes(name), name);
 });
 
-test('points and career totals are added up from the clubs', () => {
-  assert.equal(cv.entries.find(e => e.title === 'HC Thurgau').stats.text, '114 games, 29 goals, 59 assists, 88 points');
-  assert.equal(labels['Handover text'], '13 seasons, 457 league games and 246 points. In May 2020, Puzzle ITC takes over.');
-  assert.throws(() => parseCv(entry('- Stats: lots\n')), /write "Stats"/);
+test('games are added up by league, playoffs included', () => {
+  assert.deepEqual(cv.entries.find(e => e.title === 'HC Thurgau').stats, ['114 games, 29 goals, 59 assists, 88 points', 'Playoffs: 17 games, 7 points']);
+  // Career totals on Elite Prospects, regular season plus playoffs, relegation and qualification rounds
+  const expected = { 'Elite Juniors': [118, 108], '1. Liga': [36, 40], 'National League': [181, 53], 'Swiss League': [379, 231], 'Cup and national teams': [16, 3] };
+  assert.deepEqual(Object.fromEntries(cv.leagues.map(l => [l.league, [l.games, l.points]])), expected);
+  assert.deepEqual(cv.total, { games: 730, points: 435 });
+  assert.match(labels['Handover text'], /730 games and 435 points/);
+  assert.throws(() => parseCv(entry('- Playoffs: lots\n')), /write "Playoffs"/);
 });
 
 test('jersey numbers and details of the time are read and checked', () => {

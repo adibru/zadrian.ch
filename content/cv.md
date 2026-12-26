@@ -14,12 +14,19 @@ Thirteen seasons of professional ice hockey, with school and work running alongs
 - Logo: kloten-flyers
 - Number: 7
 - Detail: 2004-10, planes
-- Stop: 2005-09 to 2006-04, BÜLACH, On loan at EHC Bülach in the third league: 7 games, 6 points
+- Stop: 2005-09 to 2006-04, BÜLACH, On loan at EHC Bülach in the 1. Liga, the third tier: 7 games, 6 points
 - Stop logo: ehc-buelach
 - Stop colours: #ffffff #005ba1
-- Stop: 2006-09 to 2007-04, WINTERTHUR, On loan at EHC Winterthur in the third league: 17 games, 23 points
+- Stop: 2006-09 to 2007-04, WINTERTHUR, On loan at EHC Winterthur in the 1. Liga: 17 games, 23 points, plus 12 playoff games, 11 points
 - Stop logo: ehc-winterthur
 - Stop colours: #c8202f #ffffff
+- Games: Elite Juniors, 111 games, 53 goals, 54 assists
+- Playoffs: Elite Juniors, 7 games, 0 goals, 1 assist
+- Games: 1. Liga, 24 games, 13 goals, 16 assists
+- Playoffs: 1. Liga, 12 games, 2 goals, 9 assists
+- Games: National League, 4 games, 0 goals, 0 assists
+- Games: Swiss League, 10 games, 4 goals, 2 assists
+- Games: Cup and national teams, 7 games, 1 goal, 0 assists
 - Colours: #24509c #ffffff
 
 Junior league champion in 2005/06, and its top goal scorer with 31 goals. First National League A games in 2006/07.
@@ -33,7 +40,8 @@ Junior league champion in 2005/06, and its top goal scorer with 31 goals. First 
 - Sign: AJOIE
 - Logo: hc-ajoie
 - Number: 97
-- Stats: 90 games, 26 goals, 40 assists
+- Games: Swiss League, 90 games, 26 goals, 40 assists
+- Playoffs: Swiss League, 23 games, 6 goals, 4 assists
 - Colours: #f2c21b #1a1a1a
 
 First professional contract.
@@ -50,7 +58,9 @@ First professional contract.
 - Detail: 2009-12, mountains
 - Milestone: 2010-04, Two games for the Swiss national team, with one assist
 - Trophy: flags
-- Stats: 91 games, 10 goals, 22 assists
+- Games: National League, 91 games, 10 goals, 22 assists
+- Relegation: National League, 23 games, 3 goals, 5 assists
+- Games: Cup and national teams, 2 games, 0 goals, 1 assist
 - Colours: #2a5fae #ffffff
 
 Step up to the top Swiss league.
@@ -78,7 +88,8 @@ Under contract until the transfer to Bern in November 2011, without a league gam
 - Logo: sc-bern
 - Number: 97
 - Detail: 2012-01, full terrace
-- Stats: 22 games, 1 goal, 2 assists
+- Games: National League, 22 games, 1 goal, 2 assists
+- Playoffs: National League, 3 games, 0 goals, 0 assists
 - Colours: #f0b81c #a81e24
 
 Swiss vice-champion, after a final that went to game seven.
@@ -92,7 +103,8 @@ Swiss vice-champion, after a final that went to game seven.
 - Sign: LANGNAU
 - Logo: scl-tigers
 - Number: 97
-- Stats: 26 games, 1 goal, 3 assists
+- Games: National League, 26 games, 1 goal, 3 assists
+- Relegation: National League, 12 games, 3 goals, 3 assists
 - Colours: #d8262e #f6c915
 
 One season in Langnau.
@@ -106,7 +118,9 @@ One season in Langnau.
 - Sign: OLTEN
 - Logo: ehc-olten
 - Number: 97
-- Stats: 77 games, 16 goals, 25 assists
+- Games: Swiss League, 77 games, 16 goals, 25 assists
+- Playoffs: Swiss League, 10 games, 0 goals, 1 assist
+- Games: Cup and national teams, 2 games, 0 goals, 0 assists
 - Colours: #17804a #ffffff
 
 Two seasons in Olten.
@@ -120,7 +134,9 @@ Two seasons in Olten.
 - Sign: THURGAU
 - Logo: hc-thurgau
 - Number: 79
-- Stats: 114 games, 29 goals, 59 assists
+- Games: Swiss League, 114 games, 29 goals, 59 assists
+- Playoffs: Swiss League, 17 games, 1 goal, 6 assists
+- Games: Cup and national teams, 3 games, 0 goals, 1 assist
 - Colours: #f4c81f #157a43
 
 The most productive years, with 40 points in the 2016/17 season.
@@ -140,7 +156,9 @@ The most productive years, with 40 points in the 2016/17 season.
 - Stop: 2019-11 to 2020-04, WINTERTHUR, On loan at EHC Winterthur: 14 games, 9 points
 - Stop logo: ehc-winterthur
 - Stop colours: #c8202f #ffffff
-- Stats: 37 games, 5 goals, 7 assists
+- Games: Swiss League, 37 games, 5 goals, 7 assists
+- Playoffs: Swiss League, 1 game, 0 goals, 0 assists
+- Games: Cup and national teams, 2 games, 0 goals, 0 assists
 - Colours: #24509c #d2232f
 
 Return to the club of the junior years. The figures include the loan. Retired in May 2020.

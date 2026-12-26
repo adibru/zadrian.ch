@@ -8,7 +8,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (
 const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const ICE_HALF = 3.6, FLAT = 21;
 
-export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, logoUrl }) {
+export async function createScene(host, { entries, leagues, total, labels, FROM, TO, HAND, ICE, SHOWN, logoUrl }) {
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   R.shadowMap.enabled = true;
@@ -94,6 +94,25 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
       c.fillText(text, w / 2, h / 2 + 8);
     }),
   }), u);
+  // Games per league, painted where the last season in that league ends. The total is the last thing on the ice.
+  const TALLY = .15, tally = (end, count, name) => strip(end - TALLY, end, -3.3, 3.3, .05, std('#ffffff', {
+    transparent: true, opacity: .9, depthWrite: false,
+    map: signTexture(1024, 700, (c, w, h) => {
+      const fit = (text, size, y) => { do { size -= 6; c.font = `800 ${size}px "Saira Condensed","Arial Narrow",sans-serif`; } while (c.measureText(text).width > w - 40); c.fillText(text, w / 2, y); };
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#0d1f3c';
+      fit(name, 230, h * .2);
+      fit(`${count} ${labels.Games}`, 400, h * .65);
+    }),
+  }));
+  const free = end => { const y = Math.floor(end); return end - TALLY < y + .11 && end > y - .01 ? y - .02 : end; };
+  for (const last of new Set(leagues.map(l => l.end))) {
+    let end = Math.min(last, ICE) - .03;
+    const rows = leagues.filter(l => l.end === last).map(l => [l.games, l.league]).sort((a, b) => b[0] - a[0]);
+    if (last >= ICE - .01) rows.unshift([total.games, labels.Total]);
+    for (const [count, name] of rows) { end = free(end); tally(end, count, name); end -= TALLY + .02; }
+  }
   for (let y = Math.ceil(FROM); y <= TO; y++) {
     if (y < ICE) { strip(y, y + .012, -3.5, 3.5, .025, paint('#d2232f')); word(String(y), '#d2232f', y + .03, .07, 2.4); }
     else word(String(y), '#0d1f3c', y, .08, 2.2, () => -4.2);
@@ -375,9 +394,9 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
       me.position.lerp(step, board);
       me.position.y += Math.sin(board * Math.PI) * 1.8;
       me.visible = board < .98;
-      mates.forEach(({ u, d, p }, i) => skateTo(p, Math.min(t + d, ICE - .05 - i * .035), u + Math.sin(t * 5 + i) * .3, i * 2));
-      // The ice has ended: the team turns round to say goodbye.
+      // The ice has ended: the team turns round to say goodbye, along the boards, so the total stays readable.
       const bye = smooth((t - ICE + .13) / .08);
+      mates.forEach(({ u, d, p }, i) => skateTo(p, Math.min(t + d, ICE - .05 - i * .035), mix(u, Math.sign(u) * 3.2, bye) + (1 - bye) * Math.sin(t * 5 + i) * .3, i * 2));
       if (bye > 0) mates.forEach(({ p }, i) => { p.rotation.y += Math.PI * bye; p.userData.up.rotation.set(mix(.32, -.38, bye), 0, Math.sin(time * 2 + i) * .06 * bye); });
       const masks = t >= maskFrom && t < maskFrom + 1;
       masked.forEach(m => { m.visible = masks; });

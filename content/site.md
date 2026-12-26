@@ -14,7 +14,7 @@ Every other word on the site. Change the text after the colon and keep the name 
 - No 3D: 3D is not available on this device. The timeline below and the plain CV still work.
 - Draft note: Draft. Items marked "to confirm" still need a check.
 - Confirm tag: to confirm
-- Stats source: Regular season figures from Elite Prospects
+- Stats source: Hockey figures from Elite Prospects
 - Stats link: https://www.eliteprospects.com/player/21027/adrian-brunner
 
 ## Timeline
@@ -34,9 +34,15 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Slider: Date on the timeline
 - Scene: A skater on a river of ice with a path of books for school and railway tracks for work beside it
 - Handover title: The main track changes
-- Handover text: {seasons} seasons, {games} league games and {points} points. In May 2020, Puzzle ITC takes over.
+- Handover text: 13 professional seasons. {games} games and {points} points, juniors and playoffs included. In May 2020, Puzzle ITC takes over.
 - Date range: {start} to {end}
 - Date open: Since {start}
 - Points: points
+- Point: point
+- Playoffs: Playoffs
+- Relegation: Relegation round
+- Games: games
+- Games by league: Games by league, playoffs included
+- Total: In total
 - Milestone: Milestone
 - Months: January February March April May June July August September October November December

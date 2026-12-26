@@ -1,10 +1,11 @@
 // Turns content/*.md into data. Runs at build time and in the tests, never in the browser.
 const LANES = ['Hockey', 'School', 'Work'];
-const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Number', 'Detail', 'Stop', 'Stop logo', 'Stop colours', 'Stop number', 'Stats', 'Colours', 'Colour', 'Scenery', 'Carries', 'To confirm'];
+const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Number', 'Detail', 'Stop', 'Stop logo', 'Stop colours', 'Stop number', 'Games', 'Playoffs', 'Relegation', 'Colours', 'Colour', 'Scenery', 'Carries', 'To confirm'];
 const SCENERY = ['none', 'school', 'campus', 'factory', 'containers', 'team', 'towers'];
 
 const BAGS = ['backpack', 'shoulder bag'];
 const DETAILS = ['planes', 'mountains', 'full terrace', 'empty stands', 'masks', 'tower PC', 'laptop', 'home office'];
+const ROUNDS = ['Games', 'Playoffs', 'Relegation'];
 const TROPHIES = ['flags', 'diplomas', 'cap'];
 const COLOUR = /^#[0-9a-f]{6}$/i;
 
@@ -28,7 +29,7 @@ export function parseCv(md) {
     if (!line) return;
     if (line.startsWith('### ')) {
       if (!lane) throw new Error(`${where}: an entry needs a track heading above it.`);
-      entry = { lane, title: line.slice(4), text: '', where, f: { stops: [], details: [] } };
+      entry = { lane, title: line.slice(4), text: '', where, f: { stops: [], details: [], rounds: [] } };
       cv.entries.push(entry);
     } else if (line.startsWith('## ')) {
       const name = line.slice(3);
@@ -40,7 +41,8 @@ export function parseCv(md) {
       const kv = field(line);
       if (!kv || !FIELDS.includes(kv[0])) throw new Error(`${where}: unknown field in "${line}". Use ${FIELDS.join(', ')}.`);
       // A club can have several stops. The logo and colours belong to the stop above them.
-      if (kv[0] === 'Detail') entry.f.details.push(kv[1]);
+      if (ROUNDS.includes(kv[0])) entry.f.rounds.push(kv);
+      else if (kv[0] === 'Detail') entry.f.details.push(kv[1]);
       else if (kv[0] === 'Stop') entry.f.stops.push({ Stop: kv[1] });
       else if (kv[0].startsWith('Stop ')) {
         if (!entry.f.stops.length) throw new Error(`${where}: "${kv[0]}" needs a "Stop" above it.`);
@@ -57,8 +59,11 @@ export function parseCv(md) {
     if (end !== null && end <= start) throw new Error(`${at}: the end is before the start.`);
     const scenery = f.Scenery ?? 'none';
     if (!SCENERY.includes(scenery)) throw new Error(`${at}: unknown scenery "${scenery}". Use ${SCENERY.join(', ')}.`);
-    const stats = f.Stats?.match(/^(\d+) games?, (\d+) goals?, (\d+) assists?$/);
-    if (f.Stats && !stats) throw new Error(`${at}: write "Stats" as "90 games, 26 goals, 40 assists".`);
+    const rounds = f.rounds.map(([round, x]) => {
+      const m = x.match(/^(.+?), ((\d+) games?, (\d+) goals?, (\d+) assists?)$/);
+      if (!m) throw new Error(`${at}: write "${round}" as "Swiss League, 90 games, 26 goals, 40 assists".`);
+      return { round, league: m[1], text: m[2], games: +m[3], points: +m[4] + +m[5] };
+    });
     const colours = f.Colours?.split(/\s+/) ?? null;
     if (lane === 'hockey' && !(colours?.length === 2 && colours.every(c => COLOUR.test(c)))) throw new Error(`${at}: "Colours" needs two values like #24509c #ffffff.`);
     if (f.Colour && !COLOUR.test(f.Colour)) throw new Error(`${at}: "Colour" needs a value like #1e5a96.`);
@@ -87,7 +92,7 @@ export function parseCv(md) {
     return {
       milestone, stops, details, number: f.Number ?? null, carries: f.Carries ?? null, logo: f.Logo ?? null, colour: f.Colour ?? null,
       lane, title, text, start, end, scenery, colours,
-      stats: stats ? { text: f.Stats, games: +stats[1], points: +stats[2] + +stats[3] } : null,
+      rounds,
       org: f.Organisation, when: f['Shown as'] ?? null, sign: f.Sign,
       main: f['Main track'] === 'yes', confirm: f['To confirm'] ?? null,
     };
@@ -108,13 +113,26 @@ export function fillDates(cv, labels) {
   return cv;
 }
 
-// Totals are added up here, so the handover text cannot disagree with the clubs.
+// Totals are added up here, so the ice and the handover text cannot disagree with the clubs.
 function fillTotals(cv, labels) {
-  const pro = cv.entries.filter(e => e.stats), sum = k => pro.reduce((n, e) => n + e.stats[k], 0);
-  for (const e of pro) e.stats.text += `, ${e.stats.points} ${labels.Points}`;
-  const clubs = cv.entries.filter(e => e.lane === 'hockey');
-  const seasons = pro.length ? Math.floor(clubs.at(-1).end) - Math.floor(pro[0].start) : 0;
-  labels['Handover text'] = labels['Handover text'].replace('{seasons}', seasons).replace('{games}', sum('games')).replace('{points}', sum('points'));
+  const leagues = new Map(), total = { games: 0, points: 0 };
+  for (const e of cv.entries) {
+    for (const r of e.rounds) {
+      const points = `, ${r.points} ${labels[r.points === 1 ? 'Point' : 'Points']}`, name = r.round === 'Games' ? '' : `${labels[r.round]}: `;
+      // One line for the season, a short one for the playoffs
+      r.text = name ? name + r.text.split(',')[0] + points : r.text + points;
+      const l = leagues.get(r.league) ?? { league: r.league, games: 0, points: 0 };
+      // A league is finished when the last club there is.
+      leagues.set(r.league, l);
+      l.end = e.end;
+      for (const x of [l, total]) { x.games += r.games; x.points += r.points; }
+    }
+    // A club shows the league named first. The others count towards the totals.
+    e.stats = e.rounds.filter(r => r.league === e.rounds[0].league).map(r => r.text);
+  }
+  cv.leagues = [...leagues.values()];
+  cv.total = total;
+  labels['Handover text'] = labels['Handover text'].replace('{games}', total.games).replace('{points}', total.points);
 }
 
 export function parseContent(cvMd, siteMd) {
@@ -128,10 +146,12 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 
 // The plain CV and page labels, written into the HTML so they work without JavaScript.
 export function renderPage(html, cv, labels) {
+  const line = (name, x) => `<li>${esc(name)}: ${x.games} ${esc(labels.Games)}, ${x.points} ${esc(labels.Points)}</li>`;
+  const tally = cv.leagues.length ? `<h4>${esc(labels['Games by league'])}</h4><ul class="tally">${cv.leagues.map(l => line(l.league, l)).join('')}${line(labels.Total, cv.total)}</ul>` : '';
   const list = LANES.map(l => {
     const items = cv.entries.filter(e => e.lane === l.toLowerCase()).reverse();
-    return `<section class="${l.toLowerCase()}"><h3>${esc(labels[l])}</h3><ol>${items.map(e =>
-      `<li><p class="when">${esc(e.when)}</p><h4>${esc(e.title)}</h4><p class="org">${esc(e.org)}${e.confirm ? ` <span class="tag">${esc(labels['Confirm tag'])}</span>` : ''}</p>${e.stats ? `<p class="stats">${esc(e.stats.text)}</p>` : ''}${e.text ? `<p>${esc(e.text)}</p>` : ''}${e.stops.map(x => `<p>${esc(x.text)}</p>`).join('')}${e.milestone ? `<p class="milestone">${esc(labels.Milestone)}: ${esc(e.milestone.text)}</p>` : ''}</li>`).join('')}</ol></section>`;
+    return `<section class="${l.toLowerCase()}"><h3>${esc(labels[l])}</h3>${l === 'Hockey' ? tally : ''}<ol>${items.map(e =>
+      `<li><p class="when">${esc(e.when)}</p><h4>${esc(e.title)}</h4><p class="org">${esc(e.org)}${e.confirm ? ` <span class="tag">${esc(labels['Confirm tag'])}</span>` : ''}</p>${e.stats.map(x => `<p class="stats">${esc(x)}</p>`).join('')}${e.text ? `<p>${esc(e.text)}</p>` : ''}${e.stops.map(x => `<p>${esc(x.text)}</p>`).join('')}${e.milestone ? `<p class="milestone">${esc(labels.Milestone)}: ${esc(e.milestone.text)}</p>` : ''}</li>`).join('')}</ol></section>`;
   }).join('');
   const draft = cv.entries.some(e => e.confirm) ? `<p class="draft">${esc(labels['Draft note'])}</p>` : '';
   return html.replace(/\{\{(.+?)\}\}/g, (_, key) => {
