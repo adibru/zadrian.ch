@@ -241,6 +241,7 @@ Consulted companies and led projects to build Kubernetes platforms, in the cloud
 - Main track: yes
 - Sign: CO-LEAD
 - Detail: 2024-10, platform
+- Detail: 2025-08, AI workloads
 - Logo: puzzle
 - Colour: #1e5a96
 - Scenery: team
@@ -257,5 +258,6 @@ Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led 
 - Colour: #0b7fab
 - Scenery: towers
 - Story: 2026-12, Cisco AI Defense
+- Detail: 2026-12, bee
 
-Current role in the security business group, where AI Defense is a big focus.
+Current role in the security business group, where AI Defense is a big focus. Part of the Isovalent team, which created Cilium and Tetragon and helped create eBPF.

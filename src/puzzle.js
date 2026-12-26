@@ -1,4 +1,4 @@
-// The Puzzle years. You advise and lead: a crew that grows, customers who end up with a platform
+// Details of the working years: Puzzle ITC, then Isovalent at Cisco. At Puzzle you advise and lead: a crew that grows, customers who end up with a platform
 // built on Kubernetes and open source. You never build it yourself. All words come from content/site.md.
 import * as T from 'three';
 import { bake, box, group, kit, mesh, player, put, signTexture } from './models.js';
@@ -169,6 +169,96 @@ const DETAILS = {
         o.rotation.y = q * 3;
       });
       teams.forEach(({ i, o }, n) => { const k = smooth((p - .42 - i * .13) / .1); o.visible = k > .01; o.scale.setScalar(Math.max(.01, k)); o.position.y = y + Math.max(0, Math.sin(time * 4 + n)) * .12; });
+    } };
+  },
+  // AI workloads need a platform too: graphics cards on Kubernetes, fed by the network of the AI story across the track
+  'AI workloads'({ labels }) {
+    const names = list(labels['AI layers']), colours = [KUBE, '#6b45d6'], X = LIGHT ? -6.4 : -11, size = LIGHT ? .62 : 1;
+    const layers = names.slice(0, 2).map((n, i) => {
+      const w = 9.4 - i * .8, d = 4.8 - i * .9, o = group(box(w, 1.34, d, colours[i]), box(w + .08, .1, d + .08, '#ffffff', 0, .66, 0));
+      bake(o);
+      o.add(put(board(n, w * .8, 1.1, colours[i]), 0, -.03, d / 2 + .02));
+      return { o, y: .7 + i * 1.4, z: -i * .45 };
+    });
+    const TOP = 1.4 * layers.length + .06, glow = kit('#b79bff', { emissive: '#8b5cf6', emissiveIntensity: 1.1 }), fans = [];
+    const cards = [-2.8, 0, 2.8].map(x => {
+      const card = bake(group(box(2.4, 1.7, .9, '#1c2333', 0, .9, 0), box(2.44, .1, .94, glow, 0, 1.72, 0), box(2.44, .1, .94, glow, 0, .1, 0)));
+      for (const f of [-.58, .58]) {
+        const fan = group(mesh(new T.TorusGeometry(.46, .05, 8, 26), glow), mesh(new T.CylinderGeometry(.12, .12, .1, 14).rotateX(Math.PI / 2), glow));
+        for (let k = 0; k < 7; k++) { const blade = box(.13, .34, .03, '#8d99a6', Math.sin(k * .898) * .27, Math.cos(k * .898) * .27, 0); blade.rotation.z = -k * .898 + .35; fan.add(blade); }
+        bake(fan);
+        fan.position.set(f, .9, .5);
+        fans.push(fan);
+        card.add(fan);
+      }
+      return put(card, x, TOP, -.5);
+    });
+    const stack = group(...layers.map(l => l.o), ...cards);
+    put(stack, X, 0, 0, .14);
+    stack.scale.setScalar(size);
+    // The arch from the network to the cards, high enough for the train
+    const from = LIGHT ? 4.5 : 5.8, N = 26, curve = new T.QuadraticBezierCurve3(new T.Vector3(from, 3.4, 0), new T.Vector3((from + X) / 2, LIGHT ? 9.6 : 10.4, 0), new T.Vector3(X, (TOP + 1.9) * size, -.4)), dots = curve.getPoints(N);
+    const violet = kit('#7a4fe0', { roughness: .35 }), nodes = dots.map((p, i) => mesh(new T.SphereGeometry(i % 3 ? .1 : .17, 12, 9), violet, p.x, p.y + Math.sin(i * 2.1) * .18, p.z));
+    const wires = nodes.slice(1).map((b, i) => { const a = nodes[i].position, v = b.position.clone().sub(a), w = mesh(new T.CylinderGeometry(.03, .03, v.length(), 6), violet); w.position.copy(a).addScaledVector(v, .5); w.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); return w; });
+    const pulses = Array.from({ length: 5 }, () => mesh(new T.SphereGeometry(.15, 10, 8), new T.MeshBasicMaterial({ color: '#ffd23f' })));
+    return { object: group(group(stack, ...nodes, ...wires, ...pulses)), update(time, t) {
+      const p = (t + (LIGHT ? 1.35 : 1.15)) / .8;
+      layers.forEach(({ o, y, z }, i) => { const k = smooth((p - i * .16) / .16); o.visible = k > .001; o.position.set(0, y + (1 - k) * 6, z); });
+      cards.forEach((o, i) => { const k = smooth((p - .34 - i * .08) / .14); o.visible = k > .001; o.position.y = TOP + (1 - k) * 5; });
+      // The arch grows from the network toward the cards
+      const reach = smooth((p - .5) / .35) * (N + 1);
+      nodes.forEach((o, i) => { o.visible = i < reach; });
+      wires.forEach((o, i) => { o.visible = i + 1 < reach; });
+      const on = p > .85;
+      pulses.forEach((o, i) => { o.visible = on; if (on) curve.getPoint((time * .25 + i / pulses.length) % 1, o.position); });
+      fans.forEach((f, i) => { f.rotation.z = -time * (on ? 7 : 1) - i; });
+    } };
+  },
+  // Isovalent at Cisco: a bee over its honeycomb. Our own drawing, not one of the official bees.
+  bee({ labels }) {
+    const names = list(labels.Honeycomb), honey = ['#f2b51b', '#f7c948', '#e79a16'], R = 1.55;
+    const cell = (text, c) => {
+      const o = group(mesh(new T.CylinderGeometry(R, R, .7, 6).rotateX(Math.PI / 2), '#a8650a'), mesh(new T.CylinderGeometry(R * .9, R * .9, .82, 6).rotateX(Math.PI / 2), c));
+      bake(o);
+      o.add(put(board(text, 2.25, .84, c, '#0d1f3c'), 0, 0, .43));
+      return o;
+    };
+    // The first word is the cell that carries the others
+    const w = R * Math.sqrt(3) / 2 + .04, spots = [[0, 0], [-w, R * 1.52], [w, R * 1.52]], cells = names.slice(0, 3).map((n, i) => put(cell(n, honey[i]), spots[i][0], 3.1 + spots[i][1], 0));
+    const foot = group(box(.26, 2, .26, '#39465a', 0, .95, -.1), put(box(3.3, .94, .12, '#ffffff'), 0, .95, .24));
+    foot.add(put(board(labels.Bee, 3.14, .8, '#0d1f3c'), 0, .95, .32));
+    // The bee
+    const yellow = kit('#ffc928', { roughness: .55 }), black = kit('#1b1b22', { roughness: .5 }), white = kit('#ffffff', { roughness: .2 }), bee = new T.Group();
+    const body = new T.SphereGeometry(.78, 30, 22).scale(1, .95, 1.3), at = body.attributes.position, tint = new Float32Array(at.count * 3), c = new T.Color();
+    for (let i = 0; i < at.count; i++) { const z = at.getZ(i); c.set(z < -.62 || (z > -.38 && z < -.02) || (z > .24 && z < .56) ? '#1b1b22' : '#ffc928'); tint.set([c.r, c.g, c.b], i * 3); }
+    body.setAttribute('color', new T.BufferAttribute(tint, 3));
+    bee.add(mesh(body, new T.MeshStandardMaterial({ vertexColors: true, roughness: .55 })));
+    const head = group(mesh(new T.SphereGeometry(.56, 26, 20), yellow), ...[-.23, .23].flatMap(x => [mesh(new T.SphereGeometry(.17, 18, 14), white, x, .1, .43), mesh(new T.SphereGeometry(.095, 14, 10), black, x * .95, .1, .56), mesh(new T.SphereGeometry(.08, 12, 8), black, x * 1.5, .98, .22)]));
+    for (const s of [-1, 1]) { const feeler = mesh(new T.CylinderGeometry(.03, .03, .5, 8), black, s * .27, .74, .16); feeler.rotation.set(.25, 0, -s * .28); head.add(feeler); }
+    const smile = mesh(new T.TorusGeometry(.17, .025, 8, 16, Math.PI), black, 0, -.1, .52);
+    smile.rotation.z = Math.PI;
+    head.add(smile);
+    bake(head);
+    head.position.set(0, .18, 1.2);
+    const sting = mesh(new T.ConeGeometry(.12, .36, 12).rotateX(-Math.PI / 2), black, 0, 0, -1.12);
+    const film = new T.MeshStandardMaterial({ color: '#dff1fb', transparent: true, opacity: .72, roughness: .15, side: T.DoubleSide, depthWrite: false });
+    const wings = [-1, 1].flatMap(s => [[1.15, .52, .1], [.8, .38, -.42]].map(([l, d, z]) => { const m = mesh(new T.SphereGeometry(1, 18, 10).scale(l / 2, .03, d), film, s * l / 2, 0, 0), hinge = put(group(m), s * .3, .68, z); m.rotation.y = s * .3; hinge.userData.s = s; return hinge; }));
+    const legs = [-1, 1].flatMap(s => [-.35, .05, .45].map(z => { const m = mesh(new T.CapsuleGeometry(.05, .24, 4, 8), black, s * .36, -.78, z); m.rotation.z = s * .3; return m; }));
+    bee.add(head, sting, ...wings, ...legs);
+    const g = group(foot, ...cells, bee);
+    g.position.x = LIGHT ? -4.4 : -8.6;
+    g.rotation.y = .22;
+    if (LIGHT) g.scale.setScalar(.72);
+    return { object: group(g), update(time, t) {
+      const p = (t + 1.3) / .5, ground = smooth(p / .2);
+      foot.visible = ground > .01;
+      foot.scale.setScalar(Math.max(.01, ground));
+      cells.forEach((o, i) => { const k = smooth((p - i * .2) / .3); o.visible = k > .01; o.scale.setScalar(Math.max(.01, k)); });
+      const k = smooth((p - .4) / .5);
+      bee.position.set(Math.sin(time * .7) * .7 + (1 - k) * 5, 8.1 + Math.sin(time * 1.9) * .22 + (1 - k) * 2, .5 + Math.cos(time * .7) * .3);
+      bee.rotation.set(.12, Math.cos(time * .7) * .45 + .15, Math.sin(time * 1.4) * .08);
+      bee.visible = k > .01;
+      wings.forEach(h => { h.rotation.z = h.userData.s * (.45 + Math.sin(time * 42) * .5); });
     } };
   },
 };
