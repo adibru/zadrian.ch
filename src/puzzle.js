@@ -73,6 +73,18 @@ const advice = () => {
   return group(put(worker('#0d1f3c', 1), -.78, 0, 0, 1.15), put(worker('#e07b2c', 2), .78, 0, 0, -1.15), sheet);
 };
 
+// Where applications run: two clouds and a rack of servers. Each carries its name.
+const PLACES = [
+  () => cloud([[0, 0, 1.15], [-1.15, -.25, .8], [1.15, -.2, .85], [-.5, .35, .85], [.65, .3, .75]], '#ffffff'),
+  () => cloud([[0, 0, 1.05], [-1.2, -.2, .85], [1.1, -.3, .75], [.45, .35, .9], [-.6, .25, .7]], '#bcd8ec'),
+  () => {
+    const g = group(box(2.9, 2.2, 1.6, '#2a3342', 0, 0, 0));
+    for (let i = 0; i < 4; i++) { g.add(box(2.6, .4, .1, '#4a5668', 0, .78 - i * .52, .8)); for (let k = 0; k < 4; k++) g.add(box(.1, .1, .06, kit(k % 3 ? '#4be08a' : '#ffd23f', { emissive: k % 3 ? '#1fae5c' : '#c99a10', emissiveIntensity: .8 }), -1.1 + k * .24, .78 - i * .52, .87)); }
+    return bake(g);
+  },
+];
+const cloud = (puffs, c) => { const white = kit(c, { roughness: 1, emissive: c, emissiveIntensity: .18 }); return bake(group(...puffs.map(([x, y, r]) => mesh(new T.SphereGeometry(r, 22, 16), white, x, y, 0)))); };
+
 const DETAILS = {
   // A project at a customer. You advise with the plan in hand, your crew builds, and the customer ends up with a platform.
   // It stands on Kubernetes, then open source. The words of the layers run from the ground up.
@@ -120,7 +132,8 @@ const DETAILS = {
       builders.forEach((o, i) => { o.position.y = Math.max(0, Math.sin(time * 5 + i)) * .08 * (1 - done); });
     } };
   },
-  // Platform engineering: the crew lays one platform, and the teams of the company put their own work on it
+  // Platform engineering: the crew lays one platform. The teams put their applications on it, and from there
+  // the applications run in different environments, in a cloud or on servers.
   platform({ labels }) {
     const W = 13, D = 6, y = 1.3, tiles = [];
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) tiles.push({ i: i + j, o: put(box(W / 4 - .06, .5, D / 2 - .06, (i + j) % 2 ? '#c3ccd4' : '#d8e0e6'), (i - 1.5) * W / 4, y - .25, (j - .5) * -D / 2) });
@@ -131,7 +144,14 @@ const DETAILS = {
     const colours = ['#17804a', '#e07b2c', '#7b3f8c'], loads = colours.map((c, i) => ({ x: (i - 1) * 4.35, o: cargo(c) }));
     const teams = colours.flatMap((c, i) => [-.75, .75].map((d, k) => ({ i, o: put(worker(c, i * 2 + k), (i - 1) * 4.35 + d, y, 1.75, Math.PI + d * .5) })));
     const builders = [[-5.4, 4.7, 2.4], [-3.6, 4.9, 2.9]].map(([x, z, r], i) => put(worker(BLUE, i), x, 0, z, r));
-    const g = group(base, ...tiles.map(q => q.o), ...loads.map(l => l.o), ...teams.map(q => q.o), ...builders, put(advice(), LIGHT ? 5.9 : 7.6, 0, 4));
+    // Applications on their way from the platform to every environment
+    const names = list(labels.Environments).slice(0, 3), HIGH = 6.6, places = names.map((n, i) => {
+      const x = (i - (names.length - 1) / 2) * 4.6, sign = put(board(n, 3.5, .74, '#0d1f3c'), 0, -1.6, 1.1);
+      const apps = colours.filter((_, k) => k !== (i + 1) % 3).map((c, k) => put(box(.62, .62, .62, c), k * .8 - .4, i === 2 ? 1.42 : 1.42 - k * .06, .1));
+      return { x, o: group(PLACES[i](), sign, put(box(3.66, .88, .1, '#ffffff'), 0, -1.6, 1.03), ...apps) };
+    });
+    const start = new T.Vector3(), end = new T.Vector3(), moving = names.flatMap((_, i) => colours.map((c, k) => ({ i, k, o: box(.5, .5, .5, c) }))).filter(m => m.k !== (m.i + 1) % 3);
+    const g = group(...places.map(q => q.o), ...moving.map(q => q.o), base, ...tiles.map(q => q.o), ...loads.map(l => l.o), ...teams.map(q => q.o), ...builders, put(advice(), LIGHT ? 5.9 : 7.6, 0, 4));
     g.position.x = LIGHT ? -5.8 : -12.5;
     if (LIGHT) g.scale.setScalar(.6);
     g.rotation.y = .14;
@@ -139,6 +159,15 @@ const DETAILS = {
       const p = (t + (LIGHT ? 1.35 : 1.15)) / .85;
       tiles.forEach(({ i, o }) => { const k = smooth((p - i * .08) / .14); o.visible = k > .001; o.position.y = y - .25 + (1 - k) * 4; });
       loads.forEach(({ x, o }, i) => { const k = smooth((p - .5 - i * .13) / .16); o.visible = k > .001; o.position.set(x, y + (1 - k) * 5, -.9); });
+      const open = smooth((p - .72) / .16);
+      places.forEach(({ x, o }, i) => { const k = smooth((p - .6 - i * .08) / .16); o.visible = k > .01; o.scale.setScalar(Math.max(.01, k)); o.position.set(x, HIGH + (i === 2 ? 0 : Math.sin(time * .8 + i) * .14), -3.4); });
+      moving.forEach(({ i, k, o }, n) => {
+        const q = (time * .22 + n * .37) % 1, s = open * Math.min(1, q * 6, (1 - q) * 6);
+        o.visible = s > .01;
+        o.scale.setScalar(Math.max(.01, s));
+        o.position.lerpVectors(start.set((k - 1) * 4.35, y + 1.9, -1.9), end.set(places[i].x, HIGH - .4, -4.7), q);
+        o.rotation.y = q * 3;
+      });
       teams.forEach(({ i, o }, n) => { const k = smooth((p - .42 - i * .13) / .1); o.visible = k > .01; o.scale.setScalar(Math.max(.01, k)); o.position.y = y + Math.max(0, Math.sin(time * 4 + n)) * .12; });
     } };
   },

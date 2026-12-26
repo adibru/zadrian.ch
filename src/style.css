@@ -3,7 +3,7 @@
 @import '@fontsource/saira-condensed/latin-600.css';
 @import '@fontsource/saira-condensed/latin-800.css';
 
-:root{color-scheme:light;--ink:#0d1f3c;--soft:#4a5b76;--ice:#eaf4f9;--line:#c6d8e4;--hockey:#d2232f;--school:#7b3f8c;--work:#1e5a96;--bar:104px;--head:52px;--sheet:136px}
+:root{color-scheme:light;--ink:#0d1f3c;--soft:#4a5b76;--ice:#eaf4f9;--line:#c6d8e4;--hockey:#d2232f;--school:#7b3f8c;--work:#1e5a96;--bar:104px;--head:52px;--sheet:150px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--ice);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
 h1,h2,h3,h4,.name{font-family:"Saira Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
@@ -91,7 +91,7 @@ header .name{font-size:24px;text-decoration:none}
   .track.main .more{grid-column:3}
 }
 @media(min-width:820px) and (max-width:1099px){
-  :root{--sheet:210px}
+  :root{--sheet:232px}
   #panel{grid-template-columns:150px minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:0 18px}
   .track.main{grid-template-columns:14px minmax(0,1fr)}
   .track.main .more{grid-column:2;margin-top:4px}

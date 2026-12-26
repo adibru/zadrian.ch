@@ -231,7 +231,7 @@ Integrated an acquired company into the department and led a full website redesi
 - Colour: #1e5a96
 - Scenery: containers
 
-Consulted companies and led projects to build platforms based on Kubernetes, with a focus on open source. Also product owner of APPUiO from June 2020 to June 2024.
+Consulted companies and led projects to build Kubernetes platforms, in the cloud or on their own servers, with a focus on open source. Also product owner of APPUiO from June 2020 to June 2024.
 
 ### Division co-lead
 
