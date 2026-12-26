@@ -57,7 +57,7 @@ function drawPanel(t) {
       const extra = lane === main && !e.main;
       if (extra) org.className = 'beside';
       row.append(el('h2', extra ? 'beside' : '', e.title), org);
-      for (const x of e.stats) row.append(el('p', 'stats', x));
+      if (e.stats) row.append(el('p', 'stats', e.stats));
       for (const x of e.stops) if (mid >= x.start && mid < x.end) row.append(el('p', 'stats', x.text));
       if (e.text && e.main) row.append(el('p', 'text', e.text));
     }

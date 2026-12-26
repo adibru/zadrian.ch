@@ -94,25 +94,6 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       c.fillText(text, w / 2, h / 2 + 8);
     }),
   }), u);
-  // Games per league, painted where the last season in that league ends. The total is the last thing on the ice.
-  const TALLY = .15, tally = (end, count, name) => strip(end - TALLY, end, -3.3, 3.3, .05, std('#ffffff', {
-    transparent: true, opacity: .9, depthWrite: false,
-    map: signTexture(1024, 700, (c, w, h) => {
-      const fit = (text, size, y) => { do { size -= 6; c.font = `800 ${size}px "Saira Condensed","Arial Narrow",sans-serif`; } while (c.measureText(text).width > w - 40); c.fillText(text, w / 2, y); };
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillStyle = '#0d1f3c';
-      fit(name, 230, h * .2);
-      fit(`${count} ${labels.Games}`, 400, h * .65);
-    }),
-  }));
-  const free = end => { const y = Math.floor(end); return end - TALLY < y + .11 && end > y - .01 ? y - .02 : end; };
-  for (const last of new Set(leagues.map(l => l.end))) {
-    let end = Math.min(last, ICE) - .03;
-    const rows = leagues.filter(l => l.end === last).map(l => [l.games, l.league]).sort((a, b) => b[0] - a[0]);
-    if (last >= ICE - .01) rows.unshift([total.games, labels.Total]);
-    for (const [count, name] of rows) { end = free(end); tally(end, count, name); end -= TALLY + .02; }
-  }
   for (let y = Math.ceil(FROM); y <= TO; y++) {
     if (y < ICE) { strip(y, y + .012, -3.5, 3.5, .025, paint('#d2232f')); word(String(y), '#d2232f', y + .03, .07, 2.4); }
     else word(String(y), '#0d1f3c', y, .08, 2.2, () => -4.2);
@@ -136,6 +117,32 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
     const board = mesh(new T.BoxGeometry(4.2, 1.4, .12), std('#ffffff', { map: face }), 0, 3.05, .7);
     scene.add(put(group(board, box(3.8, .14, 1.7, '#5f7488', 0, 2.3, 0), box(3.4, 2, .1, '#bfe4f7', 0, 1.25, -.7), box(.12, 2.3, .12, '#39465a', -1.7, 1.15, .6), box(.12, 2.3, .12, '#39465a', 1.7, 1.15, .6), box(2.6, .14, .6, '#b98a56', 0, .7, -.3)), cx(stop.start) + 6.3, .15, cz(stop.start + .1), -.35));
   }
+
+  // Games per league, on a sign beside the ice where the last season in that league ends
+  const board = (w, h, draw) => mesh(new T.BoxGeometry(w, h, .16), std('#ffffff', { map: signTexture(Math.round(w * 240), Math.round(h * 240), (c, W, H) => {
+    c.fillStyle = '#0d1f3c';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#d2232f';
+    c.fillRect(0, 0, W, 34);
+    c.textBaseline = 'middle';
+    draw((text, x, y, size, align = 'left', ink = '#ffffff') => { c.font = `800 ${size}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign = align; c.fillStyle = ink; c.fillText(text, x, y); }, W, H);
+  }) }));
+  const post = (x, h) => box(.16, h, .16, '#39465a', x, h / 2, -.16);
+  for (const l of leagues.filter(l => l.end < ICE - .01)) {
+    const face = board(3.7, 2.3, (write, w, h) => { write(l.league, w / 2, h * .27, 135, 'center'); write(String(l.games), w / 2, h * .57, 240, 'center', '#f2c21b'); write(labels.Games, w / 2, h * .86, 105, 'center'); });
+    face.position.y = 3;
+    scene.add(put(group(face, post(-1.4, 3.8), post(1.4, 3.8)), cx(l.end - .2) + 6, .1, cz(l.end - .2), -.35));
+  }
+  // The scoreboard at the end of the ice lists every league. It sinks once you have passed it, like the gates.
+  const rows = [...leagues].sort((a, b) => b.games - a.games), high = .62 * (rows.length + 1) + .55;
+  const score = board(5.4, high, (write, w) => [...rows.map(l => [l.league, l.games]), [labels.Total, total.games]].forEach(([name, n], i) => {
+    const last = i === rows.length, y = 34 + 150 * (i + .62);
+    write(name, 50, y, 122, 'left', last ? '#f2c21b' : '#ffffff');
+    write(last ? `${n} ${labels.Games}` : String(n), w - 50, y, 122, 'right', last ? '#f2c21b' : '#ffffff');
+  }));
+  score.position.y = 2 + high / 2;
+  const scoreboard = put(group(score, post(-2.2, 2 + high), post(2.2, 2 + high)), cx(ICE) - 2.2, 0, cz(ICE + .13), .12);
+  scene.add(scoreboard);
 
   // The end of the ice: the boards of a rink, and the skates left on a bench
   const bend = group();
@@ -389,12 +396,14 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       // Skaters. The team stops at the end of the ice and you go on.
       skateTo(me, onIce, 0, 0);
       trail.geometry.setDrawRange(0, Math.floor(clamp((t - FROM) / (ICE - .03 - FROM), 0, 1) * trail.geometry.index.count / 6) * 6);
+      scoreboard.position.y = -8 * smooth((t - ICE - .06) / .14);
+      scoreboard.visible = scoreboard.position.y > -7.9;
       for (const { g, t: when } of gates) { g.position.y = -8 * smooth((t - when - .06) / .16); g.visible = g.position.y > -7.9; }
       const step = at(HAND + .02, mainU(HAND), 1);
       me.position.lerp(step, board);
       me.position.y += Math.sin(board * Math.PI) * 1.8;
       me.visible = board < .98;
-      // The ice has ended: the team turns round to say goodbye, along the boards, so the total stays readable.
+      // The ice has ended: the team turns round to say goodbye, along the boards.
       const bye = smooth((t - ICE + .13) / .08);
       mates.forEach(({ u, d, p }, i) => skateTo(p, Math.min(t + d, ICE - .05 - i * .035), mix(u, Math.sign(u) * 3.2, bye) + (1 - bye) * Math.sin(t * 5 + i) * .3, i * 2));
       if (bye > 0) mates.forEach(({ p }, i) => { p.rotation.y += Math.PI * bye; p.userData.up.rotation.set(mix(.32, -.38, bye), 0, Math.sin(time * 2 + i) * .06 * bye); });
@@ -489,7 +498,8 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
         g.needsUpdate = true;
       }
       R.render(scene, cam);
-      return intro < .7 ? [] : tags.map(({ entry, at: p }) => { p.project(cam); return { entry, x: (p.x + 1) / 2, y: (1 - p.y) / 2 }; });
+      // On a narrow screen a tag would cover the scoreboard.
+      return intro < .7 || (W / H < 1.2 && t > ICE - .45 && scoreboard.visible) ? [] : tags.map(({ entry, at: p }) => { p.project(cam); return { entry, x: (p.x + 1) / 2, y: (1 - p.y) / 2 }; });
     },
   };
 }

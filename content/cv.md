@@ -17,16 +17,14 @@ Thirteen seasons of professional ice hockey, with school and work running alongs
 - Stop: 2005-09 to 2006-04, BÜLACH, On loan at EHC Bülach in the 1. Liga, the third tier: 7 games, 6 points
 - Stop logo: ehc-buelach
 - Stop colours: #ffffff #005ba1
-- Stop: 2006-09 to 2007-04, WINTERTHUR, On loan at EHC Winterthur in the 1. Liga: 17 games, 23 points, plus 12 playoff games, 11 points
+- Stop: 2006-09 to 2007-04, WINTERTHUR, On loan at EHC Winterthur in the 1. Liga: 29 games, 34 points
 - Stop logo: ehc-winterthur
 - Stop colours: #c8202f #ffffff
-- Games: Elite Juniors, 111 games, 53 goals, 54 assists
-- Playoffs: Elite Juniors, 7 games, 0 goals, 1 assist
+- Figures: hidden
 - Games: 1. Liga, 24 games, 13 goals, 16 assists
 - Playoffs: 1. Liga, 12 games, 2 goals, 9 assists
 - Games: National League, 4 games, 0 goals, 0 assists
 - Games: Swiss League, 10 games, 4 goals, 2 assists
-- Games: Cup and national teams, 7 games, 1 goal, 0 assists
 - Colours: #24509c #ffffff
 
 Junior league champion in 2005/06, and its top goal scorer with 31 goals. First National League A games in 2006/07.
@@ -60,7 +58,7 @@ First professional contract.
 - Trophy: flags
 - Games: National League, 91 games, 10 goals, 22 assists
 - Relegation: National League, 23 games, 3 goals, 5 assists
-- Games: Cup and national teams, 2 games, 0 goals, 1 assist
+- Games: Cup and national team, 2 games, 0 goals, 1 assist
 - Colours: #2a5fae #ffffff
 
 Step up to the top Swiss league.
@@ -120,7 +118,7 @@ One season in Langnau.
 - Number: 97
 - Games: Swiss League, 77 games, 16 goals, 25 assists
 - Playoffs: Swiss League, 10 games, 0 goals, 1 assist
-- Games: Cup and national teams, 2 games, 0 goals, 0 assists
+- Games: Cup and national team, 2 games, 0 goals, 0 assists
 - Colours: #17804a #ffffff
 
 Two seasons in Olten.
@@ -136,10 +134,10 @@ Two seasons in Olten.
 - Number: 79
 - Games: Swiss League, 114 games, 29 goals, 59 assists
 - Playoffs: Swiss League, 17 games, 1 goal, 6 assists
-- Games: Cup and national teams, 3 games, 0 goals, 1 assist
+- Games: Cup and national team, 3 games, 0 goals, 1 assist
 - Colours: #f4c81f #157a43
 
-The most productive years, with 40 points in the 2016/17 season.
+The most productive years, with 41 points in the 2016/17 season.
 
 ### EHC Kloten
 
@@ -158,7 +156,7 @@ The most productive years, with 40 points in the 2016/17 season.
 - Stop colours: #c8202f #ffffff
 - Games: Swiss League, 37 games, 5 goals, 7 assists
 - Playoffs: Swiss League, 1 game, 0 goals, 0 assists
-- Games: Cup and national teams, 2 games, 0 goals, 0 assists
+- Games: Cup and national team, 2 games, 0 goals, 0 assists
 - Colours: #24509c #d2232f
 
 Return to the club of the junior years. The figures include the loan. Retired in May 2020.

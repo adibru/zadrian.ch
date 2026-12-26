@@ -34,14 +34,17 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Slider: Date on the timeline
 - Scene: A skater on a river of ice with a path of books for school and railway tracks for work beside it
 - Handover title: The main track changes
-- Handover text: 13 professional seasons. {games} games and {points} points, juniors and playoffs included. In May 2020, Puzzle ITC takes over.
+- Handover text: 13 professional seasons. {games} games and {points} points, playoffs included and juniors not counted. In May 2020, Puzzle ITC takes over.
 - Date range: {start} to {end}
 - Date open: Since {start}
 - Points: points
 - Point: point
-- Playoffs: Playoffs
-- Relegation: Relegation round
 - Games: games
+- Goals: goals
+- Goal: goal
+- Assists: assists
+- Assist: assist
+- Game: game
 - Games by league: Games by league, playoffs included
 - Total: In total
 - Milestone: Milestone
