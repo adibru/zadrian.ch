@@ -1,4 +1,4 @@
-// Details of the working years: Puzzle ITC, then Isovalent at Cisco. At Puzzle you advise and lead: a crew that grows, customers who end up with a platform
+// Details of the working years: Puzzle ITC, then Cisco. At Puzzle you advise and lead: a crew that grows, customers who end up with a platform
 // built on Kubernetes and open source. You never build it yourself. All words come from content/site.md.
 import * as T from 'three';
 import { bake, box, group, kit, mesh, player, put, signTexture } from './models.js';
@@ -207,27 +207,15 @@ const DETAILS = {
       cards.forEach((o, i) => { const k = smooth((p - .34 - i * .08) / .14); o.visible = k > .001; o.position.y = TOP + (1 - k) * 5; });
       // The arch grows from the network toward the cards
       const reach = smooth((p - .5) / .35) * (N + 1);
-      nodes.forEach((o, i) => { o.visible = i < reach; });
-      wires.forEach((o, i) => { o.visible = i + 1 < reach; });
-      const on = p > .85;
+      nodes.forEach((o, i) => { o.visible = i < reach && t < .15; });
+      wires.forEach((o, i) => { o.visible = i + 1 < reach && t < .15; });
+      const on = p > .85 && t < .15;
       pulses.forEach((o, i) => { o.visible = on; if (on) curve.getPoint((time * .25 + i / pulses.length) % 1, o.position); });
       fans.forEach((f, i) => { f.rotation.z = -time * (on ? 7 : 1) - i; });
     } };
   },
-  // Isovalent at Cisco: a bee over its honeycomb. Our own drawing, not one of the official bees.
-  bee({ labels }) {
-    const names = list(labels.Honeycomb), honey = ['#f2b51b', '#f7c948', '#e79a16'], R = 1.55;
-    const cell = (text, c) => {
-      const o = group(mesh(new T.CylinderGeometry(R, R, .7, 6).rotateX(Math.PI / 2), '#a8650a'), mesh(new T.CylinderGeometry(R * .9, R * .9, .82, 6).rotateX(Math.PI / 2), c));
-      bake(o);
-      o.add(put(board(text, 2.25, .84, c, '#0d1f3c'), 0, 0, .43));
-      return o;
-    };
-    // The first word is the cell that carries the others
-    const w = R * Math.sqrt(3) / 2 + .04, spots = [[0, 0], [-w, R * 1.52], [w, R * 1.52]], cells = names.slice(0, 3).map((n, i) => put(cell(n, honey[i]), spots[i][0], 3.1 + spots[i][1], 0));
-    const foot = group(box(.26, 2, .26, '#39465a', 0, .95, -.1), put(box(3.3, .94, .12, '#ffffff'), 0, .95, .24));
-    foot.add(put(board(labels.Bee, 3.14, .8, '#0d1f3c'), 0, .95, .32));
-    // The bee
+  // A bee on the roof of the building of its entry. Our own drawing, not one of the official bees.
+  bee() {
     const yellow = kit('#ffc928', { roughness: .55 }), black = kit('#1b1b22', { roughness: .5 }), white = kit('#ffffff', { roughness: .2 }), bee = new T.Group();
     const body = new T.SphereGeometry(.78, 30, 22).scale(1, .95, 1.3), at = body.attributes.position, tint = new Float32Array(at.count * 3), c = new T.Color();
     for (let i = 0; i < at.count; i++) { const z = at.getZ(i); c.set(z < -.62 || (z > -.38 && z < -.02) || (z > .24 && z < .56) ? '#1b1b22' : '#ffc928'); tint.set([c.r, c.g, c.b], i * 3); }
@@ -245,20 +233,13 @@ const DETAILS = {
     const wings = [-1, 1].flatMap(s => [[1.15, .52, .1], [.8, .38, -.42]].map(([l, d, z]) => { const m = mesh(new T.SphereGeometry(1, 18, 10).scale(l / 2, .03, d), film, s * l / 2, 0, 0), hinge = put(group(m), s * .3, .68, z); m.rotation.y = s * .3; hinge.userData.s = s; return hinge; }));
     const legs = [-1, 1].flatMap(s => [-.35, .05, .45].map(z => { const m = mesh(new T.CapsuleGeometry(.05, .24, 4, 8), black, s * .36, -.78, z); m.rotation.z = s * .3; return m; }));
     bee.add(head, sting, ...wings, ...legs);
-    const g = group(foot, ...cells, bee);
-    g.position.x = LIGHT ? -4.4 : -8.6;
-    g.rotation.y = .22;
-    if (LIGHT) g.scale.setScalar(.72);
-    return { object: group(g), update(time, t) {
-      const p = (t + 1.3) / .5, ground = smooth(p / .2);
-      foot.visible = ground > .01;
-      foot.scale.setScalar(Math.max(.01, ground));
-      cells.forEach((o, i) => { const k = smooth((p - i * .2) / .3); o.visible = k > .01; o.scale.setScalar(Math.max(.01, k)); });
-      const k = smooth((p - .4) / .5);
-      bee.position.set(Math.sin(time * .7) * .7 + (1 - k) * 5, 8.1 + Math.sin(time * 1.9) * .22 + (1 - k) * 2, .5 + Math.cos(time * .7) * .3);
-      bee.rotation.set(.12, Math.cos(time * .7) * .45 + .15, Math.sin(time * 1.4) * .08);
-      bee.visible = k > .01;
-      wings.forEach(h => { h.rotation.z = h.userData.s * (.45 + Math.sin(time * 42) * .5); });
+    bee.scale.setScalar(1.35);
+    return { object: group(bee), roof: true, update(time) {
+      // It sits, and now and then it takes off for a moment
+      const up = smooth((Math.sin(time * .55) - .1) / .6);
+      bee.position.set(Math.sin(time * .9) * .6 * up, 1.25 + up * (.8 + Math.sin(time * 2.1) * .2), .4);
+      bee.rotation.set(.1, -.35 + Math.sin(time * .5) * .4, Math.sin(time * 1.4) * .08 * up);
+      wings.forEach(h => { h.rotation.z = h.userData.s * (.45 + Math.sin(time * 42) * (.08 + .45 * up)); });
     } };
   },
 };

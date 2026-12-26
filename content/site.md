@@ -54,7 +54,5 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Platform: Platform engineering
 - Environments: Public cloud, Private cloud, Own servers
 - AI layers: Kubernetes, AI workloads
-- Bee: Isovalent
-- Honeycomb: eBPF, Cilium, Tetragon
 - Milestone: Milestone
 - Months: January February March April May June July August September October November December

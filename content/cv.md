@@ -257,7 +257,8 @@ Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led 
 - Logo: cisco
 - Colour: #0b7fab
 - Scenery: towers
-- Story: 2026-12, Cisco AI Defense
-- Detail: 2026-12, bee
+- Story: 2026-12, AI Defence
+- Detail: 2026-02, bee
+- Board: 2026-12, shirudo
 
-Current role in the security business group, where AI Defense is a big focus. Part of the Isovalent team, which created Cilium and Tetragon and helped create eBPF.
+Current role in the security business group, where AI Defence is a big focus.

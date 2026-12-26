@@ -23,13 +23,13 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
 
   // Logos named in the Markdown. A missing one falls back to the written sign.
   const images = {};
-  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo)]).filter(Boolean))].map(async name => {
+  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo), ...e.boards.map(x => x.logo)]).filter(Boolean))].map(async name => {
     const url = logoUrl(name), img = new Image();
     if (!url) return console.warn(`No file for the logo "${name}" in content/logos.`);
     img.src = url;
     try { await img.decode(); images[name] = img; } catch { console.warn(`The logo "${name}" could not be read.`); }
   }));
-  for (const e of entries) { e.image = images[e.logo] ?? null; for (const x of e.stops) x.image = images[x.logo] ?? null; }
+  for (const e of entries) { e.image = images[e.logo] ?? null; for (const x of [...e.stops, ...e.boards]) x.image = images[x.logo] ?? null; }
 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .3, 1600);
   scene.fog = new T.Fog('#ffffff', 50, 170);
@@ -306,6 +306,11 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       drawSign(k, w, h, entry, ink, .88);
     });
     for (const x of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(3.7, 1.15), std('#ffffff', { map })); m.position.set(x * .965, 1.5, 0); m.rotation.y = x * Math.PI / 2; g.add(m); }
+    // The logo on the roof too, because you mostly see a train from behind
+    const roof = new T.Mesh(new T.PlaneGeometry(1.7, .53), std('#ffffff', { map }));
+    roof.position.set(0, 2.545, 1.35);
+    roof.rotation.x = -Math.PI / 2;
+    g.add(roof);
     // Posts along the walls, and a roof with ribs
     for (const x of [-.96, .96]) for (const z of [-1.98, 1.98]) g.add(box(.08, 1.7, .12, c, x, 1.42, z));
     for (let z = -1.7; z < 1.9; z += .42) g.add(box(1.74, .05, .07, '#cfd8df', 0, 2.5, z));
@@ -339,6 +344,8 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
     return { e, cars, u: trackU(e) };
   });
   const mainWagons = rails.filter(e => e.main).map(e => ({ e, car: group(container(e), box(1.7, .22, 4.2, '#39465a', 0, .5, 0), ...wheels()) }));
+  // Wagons of earlier side jobs are already on the main train when it leaves
+  const earlier = rails.filter(e => !e.main && e.start < HAND).map(e => wagon(paintOf(e), e));
   const enginePaint = kit(mainWagons[0].e.colour ?? '#1e5a96', {}), mainEngine = engine(enginePaint);
   const deck = group(box(1.9, .18, 4, '#b98a56', 0, .68, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...[-1.9, -.95, 0, .95, 1.9].flatMap(z => [-.9, .9].map(x => box(.07, .85, .07, '#d2232f', x, 1.18, z))), box(.09, .09, 3.9, '#d2232f', -.9, 1.6, 0), box(.09, .09, 3.9, '#d2232f', .9, 1.6, 0), ...wheels());
   bake(deck);
@@ -350,7 +357,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   wheel.object.position.set(.42, .77, -1.15);
   deck.add(wheel.object);
   scene.add(crewCar);
-  scene.add(mainEngine, deck, ...mainWagons.map(w => w.car));
+  scene.add(mainEngine, deck, ...mainWagons.map(w => w.car), ...earlier);
 
   // ---------- School: a path of books. Each stack grows as you reach it, so the climb is the learning.
   const BOOK = .42, GAP = 2.3 / S, TOP = 7, COVERS = ['#7b3f8c', '#d2232f', '#1e5a96', '#f2b51b', '#17804a', '#e07b2c'];
@@ -401,12 +408,28 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   // ---------- Details of the time
   const DETAILS = { ...DETAIL, ...PUZZLE };
   const details = entries.flatMap(e => e.details.filter(d => DETAILS[d.kind]).map(d => {
-    const { object, update, road } = DETAILS[d.kind]({ labels });
+    const { object, update, road, roof } = DETAILS[d.kind]({ labels });
     object.position.add(at(d.t));
+    // On one of the towers beside the start of the entry, see "towers" in models.js
+    if (roof) { const b = new T.Group(); b.position.copy(at(e.start + .2, 18)); b.rotation.y = -.3; b.add(new T.Object3D()); b.children[0].position.set(-2.7, 6.55, 0); b.updateMatrixWorld(true); b.children[0].getWorldPosition(object.position); }
     scene.add(object);
     if (road) { road.updateWorldMatrix(true, false); meadow.clear(road.matrixWorld); }
     return { object, update, t: d.t, range: d.kind === 'planes' ? 60 : 190 };
   }));
+  // Boards with nothing but a logo, on the left where school used to be
+  for (const x of entries.flatMap(e => e.boards)) {
+    if (!x.image) continue;
+    const ratio = x.image.naturalWidth / x.image.naturalHeight, w = LIGHT ? 3.7 : 8, h = Math.min(w, w / ratio + .9), map = signTexture(1024, Math.round(1024 * h / w), (c, a, b) => {
+      const k = Math.min(a * .84 / x.image.naturalWidth, b * .74 / x.image.naturalHeight), iw = x.image.naturalWidth * k, ih = x.image.naturalHeight * k;
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, a, b);
+      c.drawImage(x.image, (a - iw) / 2, (b - ih) / 2, iw, ih);
+    });
+    const g = group(box(w + .24, h + .24, .16, '#0d1f3c', 0, 2.4 + h / 2, 0), mesh(new T.PlaneGeometry(w, h), kit('#ffffff', { map }), 0, 2.4 + h / 2, .1), ...[-.36, .36].map(k => box(.18, 2.6, .18, '#39465a', w * k, 1.2, 0)));
+    g.position.copy(at(x.t, LIGHT ? -4.1 : -8.6));
+    g.rotation.y = .2;
+    scene.add(g);
+  }
   const maskFrom = Math.min(Infinity, ...entries.flatMap(e => e.details.filter(d => d.kind === 'masks').map(d => d.t)));
 
   // ---------- The story of AI: one thread from the first "Story" line in the Markdown to the last
@@ -527,6 +550,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
         place(car, head, mainU);
         head += LEN * k;
       }
+      for (const car of [...earlier].reverse()) { place(car, head, mainU); head += LEN; }
       place(mainEngine, head, mainU);
       const job = mainWagons.findLast(w => w.e.start <= t) ?? mainWagons[0];
       enginePaint.color.set(job.e.colour ?? '#1e5a96');
