@@ -80,5 +80,8 @@ test('jersey numbers and details of the time are read and checked', () => {
   assert.throws(() => club('- Story: Something new\n'), /write "Story"/);
   assert.deepEqual(club('- Detail: 2020-05, customer project\n- Detail: 2020-06, platform\n- Detail: 2020-05, AI workloads\n- Detail: 2020-06, bee\n').details.map(d => d.kind), ['customer project', 'platform', 'AI workloads', 'bee']);
   assert.throws(() => club('- Number: 197\n'), /jersey number/);
+  assert.throws(() => club('- Milestone number: 85\n'), /needs a "Milestone"/);
   assert.equal(cv.entries.find(e => e.title === 'EHC Kloten').number, '79');
+  assert.equal(cv.entries.find(e => e.title === 'Junior hockey').number, null);
+  assert.equal(cv.entries.find(e => e.title === 'HC Ambrì-Piotta').milestone.number, '85');
 });

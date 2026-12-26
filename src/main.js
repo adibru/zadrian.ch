@@ -179,6 +179,6 @@ requestAnimationFrame(frame);
 
 const logos = import.meta.glob('../content/logos/*', { eager: true, query: '?url', import: 'default' });
 import('./scene.js')
-  .then(m => m.createScene($('scene'), { entries, leagues: cv.leagues, total: cv.total, labels, FROM, TO, HAND, ICE, SHOWN, logoUrl: name => logos[`../content/logos/${name}.svg`] ?? logos[`../content/logos/${name}.png`] }))
+  .then(m => m.createScene($('scene'), { entries, name: cv.name, leagues: cv.leagues, total: cv.total, labels, FROM, TO, HAND, ICE, SHOWN, logoUrl: name => logos[`../content/logos/${name}.svg`] ?? logos[`../content/logos/${name}.png`] }))
   .then(s => { scene = s; seenState = ''; $('load').classList.add('off'); })
   .catch(e => { console.error(e); $('load').textContent = labels['No 3D']; });

@@ -13,7 +13,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (
 const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const ICE_HALF = 3.6, FLAT = 21;
 
-export async function createScene(host, { entries, leagues, total, labels, FROM, TO, HAND, ICE, SHOWN, logoUrl }) {
+export async function createScene(host, { entries, name, leagues, total, labels, FROM, TO, HAND, ICE, SHOWN, logoUrl }) {
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   R.shadowMap.enabled = true;
@@ -466,7 +466,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   // ---------- You, and the team around you
   const me = player('#24509c', '#ffffff'), office = player('#0d1f3c', '#e9eef2', { coat: true, hair: HAIR });
   const mates = [[-2.2, .1], [2, .17], [-1.2, .3], [2.3, -.07]].map(([u, d]) => ({ u, d, p: player('#24509c', '#ffffff') }));
-  const number = backNumber();
+  const number = backNumber(name.split(' ').at(-1).toUpperCase());
   me.userData.up.add(number.mesh);
   const masked = mates.map(m => m.p).concat(office, me).map(p => { const m = mesh(new T.SphereGeometry(.24, 12, 8), '#8ecbf0', 0, 2.03, .17); m.scale.set(1.1, .75, .85); p.userData.up.add(m); return m; });
   // You are a boy when the ice begins and grown up when the professional years do.
@@ -486,8 +486,8 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
     // On loan, only you wear the other club's jersey.
     const loan = p === me && clubs.flatMap(e => e.stops).find(x => t >= x.start + .1 && t < x.end && x.colours);
     if (p === me) {
-      const club = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0], abroad = swiss.some(x => today >= x.t - .02 && today < x.t + SHOWN + .02), shirt = loan?.colours[0] ?? club.colours[0];
-      number.set(abroad ? null : loan ? loan.number : club.number, readable('#ffffff', shirt) === '#ffffff' && light(shirt) < .4 ? '#ffffff' : '#0d1f3c');
+      const club = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0], abroad = swiss.find(x => today >= x.t - .02 && today < x.t + SHOWN + .02), shirt = abroad ? '#d2232f' : loan?.colours[0] ?? club.colours[0];
+      number.set(abroad ? abroad.e.milestone.number : loan ? loan.number : club.number, readable('#ffffff', shirt) === '#ffffff' && light(shirt) < .4 ? '#ffffff' : '#0d1f3c', club.number !== null);
       p.scale.setScalar(grown(t));
     }
     if (loan) { d.A.color.set(loan.colours[0]); d.B.color.set(loan.colours[1]); }

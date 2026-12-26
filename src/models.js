@@ -378,15 +378,31 @@ export const DETAIL = {
   },
 };
 
-// A jersey number for the back of a player.
-export function backNumber() {
-  const maps = {}, m = new T.Mesh(new T.PlaneGeometry(.62, .56), new T.MeshStandardMaterial({ transparent: true, roughness: .8 }));
-  m.position.set(0, 1.45, -.385);
+// The name and number on the back of a player, bent around the torso.
+export function backNumber(name) {
+  const maps = {}, geo = new T.PlaneGeometry(.86, .78, 16, 8), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, -.15 * (x / .43) ** 2); }
+  geo.computeVertexNormals();
+  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ transparent: true, roughness: .8 }));
+  m.position.set(0, 1.49, -.385);
   m.rotation.y = Math.PI;
-  return { mesh: m, set(number, ink) {
-    m.visible = number !== null;
-    if (number === null) return;
-    const map = maps[number + ink] ??= signTexture(160, 144, (c, w, h) => { c.font = `800 ${h * .98}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink; c.fillText(number, w / 2, h * .54); });
+  return { mesh: m, set(number, ink, named) {
+    m.visible = named;
+    if (!named) return;
+    const map = maps[number + ink] ??= signTexture(400, 370, (c, w, h) => {
+      const font = size => { c.font = `800 ${size}px "Saira Condensed","Arial Narrow",sans-serif`; };
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = ink;
+      // Tall letters, because the camera looks down on you from far behind
+      font(100);
+      const wide = Math.min(1, w * .94 / c.measureText(name).width);
+      c.setTransform(wide, 0, 0, 1.25, w / 2, h * .19);
+      c.fillText(name, 0, 0);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      font(h * .66);
+      if (number !== null) c.fillText(number, w / 2, h * .7);
+    });
     if (m.material.map !== map) { m.material.map = map; m.material.needsUpdate = true; }
   } };
 }

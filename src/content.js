@@ -1,6 +1,6 @@
 // Turns content/*.md into data. Runs at build time and in the tests, never in the browser.
 const LANES = ['Hockey', 'School', 'Work'];
-const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Number', 'Detail', 'Story', 'Board', 'Stop', 'Stop logo', 'Stop colours', 'Stop number', 'Games', 'Playoffs', 'Relegation', 'Figures', 'Colours', 'Colour', 'Scenery', 'Carries', 'To confirm'];
+const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Milestone number', 'Number', 'Detail', 'Story', 'Board', 'Stop', 'Stop logo', 'Stop colours', 'Stop number', 'Games', 'Playoffs', 'Relegation', 'Figures', 'Colours', 'Colour', 'Scenery', 'Carries', 'To confirm'];
 const SCENERY = ['none', 'school', 'campus', 'factory', 'containers', 'team', 'towers'];
 
 const BAGS = ['backpack', 'shoulder bag'];
@@ -72,7 +72,7 @@ export function parseCv(md) {
     if (f.Colour && !COLOUR.test(f.Colour)) throw new Error(`${at}: "Colour" needs a value like #1e5a96.`);
     if (f.Carries && !BAGS.includes(f.Carries)) throw new Error(`${at}: unknown bag "${f.Carries}". Use ${BAGS.join(' or ')}.`);
     const during = (t, name) => { if (t < start || (end !== null && t > end)) throw new Error(`${at}: "${name}" lies outside "Dates".`); return t; };
-    if ([f.Number, ...f.stops.map(x => x['Stop number'])].some(n => n && !/^\d{1,2}$/.test(n))) throw new Error(`${at}: "Number" is a jersey number from 0 to 99.`);
+    if ([f.Number, f['Milestone number'], ...f.stops.map(x => x['Stop number'])].some(n => n && !/^\d{1,2}$/.test(n))) throw new Error(`${at}: "Number" is a jersey number from 0 to 99.`);
     const details = f.details.map(x => {
       const m = x.match(/^(\S+), (.+)$/);
       if (!m || !DETAILS.includes(m[2])) throw new Error(`${at}: write "Detail" as "2018-11, planes". Use ${DETAILS.join(', ')}.`);
@@ -88,12 +88,13 @@ export function parseCv(md) {
       if (!m) throw new Error(`${at}: write "Board" as "2026-12, name-of-a-logo".`);
       return { t: during(month(m[1], at), 'Board'), logo: m[2] };
     });
+    if (f['Milestone number'] && !f.Milestone) throw new Error(`${at}: "Milestone number" needs a "Milestone".`);
     let milestone = null;
     if (f.Milestone) {
       const m = f.Milestone.match(/^(\S+), (.+)$/);
       if (!m) throw new Error(`${at}: write "Milestone" as "2023-07, What was reached".`);
       if (!TROPHIES.includes(f.Trophy)) throw new Error(`${at}: "Milestone" needs a "Trophy". Use ${TROPHIES.join(', ')}.`);
-      milestone = { t: during(month(m[1], at), 'Milestone'), text: m[2], trophy: f.Trophy };
+      milestone = { t: during(month(m[1], at), 'Milestone'), text: m[2], trophy: f.Trophy, number: f['Milestone number'] ?? null };
     }
     const stops = f.stops.map(x => {
       const m = x.Stop.match(/^(\S+) to (\S+), ([^,]+), (.+)$/);

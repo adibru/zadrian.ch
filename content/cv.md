@@ -12,7 +12,6 @@ Thirteen seasons of professional ice hockey, with school and work running alongs
 - Main track: yes
 - Sign: JUNIORS
 - Logo: kloten-flyers
-- Number: 7
 - Detail: 2004-10, planes
 - Stop: 2005-09 to 2006-04, BÜLACH, On loan at EHC Bülach in the 1. Liga, the third tier: 7 games, 6 points
 - Stop logo: ehc-buelach
@@ -57,6 +56,7 @@ First professional contract.
 - Detail: 2010-01, gotthard tunnel
 - Milestone: 2010-04, Two games for the Swiss national team, with one assist
 - Trophy: flags
+- Milestone number: 85
 - Games: National League, 91 games, 10 goals, 22 assists
 - Relegation: National League, 23 games, 3 goals, 5 assists
 - Games: Cup and national team, 2 games, 0 goals, 1 assist
