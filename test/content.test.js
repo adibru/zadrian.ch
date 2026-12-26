@@ -41,7 +41,7 @@ test('the page has every label and entry, escaped', () => {
 
 test('date text comes from Dates unless Shown as is set', () => {
   const when = title => cv.entries.find(e => e.title === title).when;
-  assert.equal(when('Marketing Manager'), 'January 2017 to August 2019');
+  assert.equal(when('Marketing Manager'), 'January 2017 to April 2018');
   assert.equal(when('Chief of Staff to the CTO of Security'), 'Since February 2026');
   assert.equal(when('HC Ajoie'), '2007 to 2009');
 });

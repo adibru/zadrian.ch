@@ -211,8 +211,9 @@ Started while still playing professionally.
 ### Marketing Manager
 
 - Organisation: Rheinmetall, Industrial & Laser Solutions
-- Dates: 2017-01 to 2019-08
+- Dates: 2017-01 to 2018-04
 - Sign: RHEINMETALL
+- To confirm: end date from memory, not checked on LinkedIn yet
 - Logo: rheinmetall
 - Colour: #33475b
 - Scenery: factory
