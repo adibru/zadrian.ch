@@ -1,19 +1,29 @@
 // The 3D scene. One axis is time: a point at date t lies at z = -(t - FROM) * S.
-// The hockey ice runs down the middle, school tracks on the left, side jobs on the right.
+// The hockey ice runs down the middle, school on the left as a path of books, side jobs on rails on the right.
 import * as T from 'three';
-import { buildScenery, box, group, mesh, player, put, signTexture } from './models.js';
+import { bookGeometry, buildScenery, box, container, group, kit, mesh, player, put, signTexture, trophy } from './models.js';
 
 const S = 30;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const ICE_HALF = 3.6, FLAT = 21;
 
-export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
+export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, logoUrl }) {
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   R.shadowMap.enabled = true;
   host.append(R.domElement);
   await Promise.race([document.fonts.load('800 60px "Saira Condensed"'), new Promise(r => setTimeout(r, 2000))]).catch(() => {});
+
+  // Logos named in the Markdown. A missing one falls back to the written sign.
+  const images = {};
+  await Promise.all([...new Set(entries.map(e => e.logo).filter(Boolean))].map(async name => {
+    const url = logoUrl(name), img = new Image();
+    if (!url) return console.warn(`No file for the logo "${name}" in content/logos.`);
+    img.src = url;
+    try { await img.decode(); images[name] = img; } catch { console.warn(`The logo "${name}" could not be read.`); }
+  }));
+  for (const e of entries) e.image = images[e.logo] ?? null;
 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .3, 1600);
   scene.fog = new T.Fog('#ffffff', 50, 170);
@@ -32,7 +42,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
   const std = (color, o) => new T.MeshStandardMaterial({ color, roughness: .8, ...o });
 
   // The sideways place of each track. The main work track leaves the right side and takes the middle.
-  const side = { school: () => -7.8, work: { 1: () => 7.8, 2: () => 11.6, 3: () => 7.8 } };
+  const side = { school: () => -7.4, work: { 1: () => 7.8, 2: () => 11.6 } };
   const mainU = t => mix(5.4, 0, smooth((t - HAND) / .75));
   const trackU = e => (e.main ? mainU : e.lane === 'school' ? side.school : side.work[e.row]);
 
@@ -111,6 +121,22 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
     gates.push({ g, t: e.start + .14 });
   }
 
+  // A stop on the way, such as a loan: a small shelter beside the ice, and no line across it
+  for (const { stop } of clubs) if (stop) {
+    const face = signTexture(900, 200, (c, w, h) => {
+      c.fillStyle = '#0d1f3c';
+      c.fillRect(0, 0, w, h);
+      let f = 180;
+      do { f -= 4; c.font = `800 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; } while (c.measureText(stop.sign).width > w - 50);
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(stop.sign, w / 2, h * .54);
+    });
+    const board = mesh(new T.BoxGeometry(3.6, .8, .12), std('#ffffff', { map: face }), 0, 2.75, .7);
+    scene.add(put(group(board, box(3.8, .14, 1.7, '#5f7488', 0, 2.3, 0), box(3.4, 2, .1, '#bfe4f7', 0, 1.25, -.7), box(.12, 2.3, .12, '#39465a', -1.7, 1.15, .6), box(.12, 2.3, .12, '#39465a', 1.7, 1.15, .6), box(2.6, .14, .6, '#b98a56', 0, .7, -.3)), cx(stop.t) + 6.3, .15, cz(stop.t + .1), -.35));
+  }
+
   // The end of the ice: the boards of a rink, and the skates left on a bench
   const bend = group();
   for (let i = -5; i <= 5; i++) if (i < 2) {
@@ -173,7 +199,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
   }
 
   // ---------- Railway tracks. Rails lie only where an entry runs, so two tracks side by side mean two things at once.
-  const END = TO + 5, rails = entries.filter(e => e.lane !== 'hockey');
+  const END = TO + 5, rails = entries.filter(e => e.lane === 'work');
   const sleepers = [], steel = std('#4b5666', { roughness: .35, metalness: .4 }), bed = std('#8d97a3');
   const mainEnd = Math.max(...rails.filter(e => e.main).map(e => e.end ?? END));
   const lines = [[HAND - .05, mainEnd, mainU], ...rails.filter(e => !e.main).map(e => [e.start, e.end ?? END, trackU(e)])];
@@ -192,7 +218,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
   }
 
   // ---------- Trains: engine first, wagons behind. The main train has an open car at the end for you.
-  const COLOUR = { school: ['#1c4fa0', '#ffffff'], work: ['#f2b51b', '#0d1f3c'] };
+  const paintOf = e => [e.colour ?? '#5aa3d6', readable('#0d1f3c', e.colour ?? '#5aa3d6')];
   const wheels = () => [-1.3, 1.3].flatMap(z => [-.62, .62].map(x => { const w = mesh(new T.CylinderGeometry(.3, .3, .14, 14), '#2a3342', x, .3, z); w.rotation.z = Math.PI / 2; return w; }));
   const wagon = ([c, ink], text) => {
     const g = group(box(1.9, 1.75, 4.1, c, 0, 1.42, 0), box(1.7, .2, 3.9, '#e9eef2', 0, 2.38, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...wheels());
@@ -209,7 +235,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
     for (const x of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(3.7, 1.15), std('#ffffff', { map })); m.position.set(x * .965, 1.5, 0); m.rotation.y = x * Math.PI / 2; g.add(m); }
     return g;
   };
-  const engine = ([c]) => group(box(1.9, 1.9, 3.4, c, 0, 1.5, .3), box(1.84, 1.1, .9, c, 0, 1.1, -1.8), box(1.7, .75, .1, '#1b2a40', 0, 1.95, -1.42), box(1.94, .6, 1.9, '#1b2a40', 0, 1.9, .4), box(1.95, .16, 4, '#ffffff', 0, 1.12, .1), box(1.6, .2, 3, '#e9eef2', 0, 2.52, .3), box(1.6, .25, 4, '#39465a', 0, .48, 0), ...wheels(), box(.06, .7, .06, '#39465a', 0, 2.95, .4), box(1.3, .06, .1, '#39465a', 0, 3.3, .4));
+  const engine = (c, white = '#ffffff') => group(box(1.9, 1.9, 3.4, c, 0, 1.5, .3), box(1.84, 1.1, .9, c, 0, 1.1, -1.8), box(1.7, .75, .1, '#1b2a40', 0, 1.95, -1.42), box(1.94, .6, 1.9, '#1b2a40', 0, 1.9, .4), box(1.95, .16, 4, white, 0, 1.12, .1), box(1.6, .2, 3, '#e9eef2', 0, 2.52, .3), box(1.6, .25, 4, '#39465a', 0, .48, 0), ...wheels(), box(.06, .7, .06, '#39465a', 0, 2.95, .4), box(1.3, .06, .1, '#39465a', 0, 3.3, .4));
   const LEN = 4.45 / S;
   const place = (o, t, u) => {
     const a = at(t + .04, u(t + .04)), b = at(t - .04, u(t - .04));
@@ -218,17 +244,58 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
     o.lookAt(b.x, .2, b.z);
   };
   const sideTrains = rails.filter(e => !e.main).map(e => {
-    const cars = [wagon(COLOUR[e.lane], e.sign), engine(COLOUR[e.lane])];
+    const cars = [wagon(paintOf(e), e.sign), engine(paintOf(e)[0])];
     scene.add(...cars);
     return { e, cars, u: trackU(e) };
   });
-  const mainWagons = rails.filter(e => e.main).map(e => ({ e, car: wagon(COLOUR.work, e.sign) }));
-  const mainEngine = engine(['#d2232f']);
+  const mainWagons = rails.filter(e => e.main).map(e => ({ e, car: group(container(e), box(1.7, .22, 4.2, '#39465a', 0, .5, 0), ...wheels()) }));
+  const enginePaint = kit(mainWagons[0].e.colour ?? '#1e5a96', {}), mainEngine = engine(enginePaint);
   const deck = group(box(1.9, .18, 4, '#b98a56', 0, .68, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...[-1.9, -.95, 0, .95, 1.9].flatMap(z => [-.9, .9].map(x => box(.07, .85, .07, '#d2232f', x, 1.18, z))), box(.09, .09, 3.9, '#d2232f', -.9, 1.6, 0), box(.09, .09, 3.9, '#d2232f', .9, 1.6, 0), ...wheels());
   scene.add(mainEngine, deck, ...mainWagons.map(w => w.car));
 
+  // ---------- School: a path of books. Each stack grows as you reach it, so the climb is the learning.
+  const BOOK = .42, GAP = 2.3 / S, TOP = 7, COVERS = ['#7b3f8c', '#d2232f', '#1e5a96', '#f2b51b', '#17804a', '#e07b2c'];
+  const { covers, pages } = bookGeometry(2.7, BOOK, 2.1), paper = std('#fbf6ea'), hue = new T.Color();
+  const paths = entries.filter(e => e.lane === 'school').map(e => {
+    const n = Math.max(3, Math.floor((e.end - e.start) / GAP)), books = [];
+    for (let i = 0; i < n; i++) for (let j = 0, h = 1 + Math.round((TOP - 1) * i / (n - 1)); j < h; j++) books.push({ i, j, h, t: e.start + (i + .5) * (e.end - e.start) / n, turn: (rnd() - .5) * .22, off: (rnd() - .5) * .22 });
+    const meshes = [new T.InstancedMesh(covers, std('#ffffff'), books.length), new T.InstancedMesh(pages, paper, books.length)];
+    books.forEach((b, k) => meshes[0].setColorAt(k, hue.set(COVERS[(b.i * 7 + b.j * 3) % COVERS.length])));
+    meshes.forEach(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); });
+    return { e, n, books, meshes, at: null };
+  });
+  const riseOf = (b, t) => clamp(b.j === 0 ? 1 : (t + .16 - b.t) / .16 * b.h - b.j, 0, 1);
+  const topOf = (p, t) => { const i = clamp((t - p.e.start) / (p.e.end - p.e.start) * p.n - .5, 0, p.n - 1), h = k => 1 + Math.round((TOP - 1) * k / (p.n - 1)), a = Math.floor(i); return mix(h(a), h(Math.min(a + 1, p.n - 1)), smooth(i - a)) * BOOK; };
+  function growBooks(p, t) {
+    const state = clamp(t, p.e.start - 1, p.e.end + 1);
+    if (p.at === state) return;
+    p.at = state;
+    p.books.forEach((b, k) => {
+      const r = smooth(riseOf(b, state));
+      dummy.position.copy(at(b.t, side.school() + b.off, b.j * BOOK + (1 - r) * .9));
+      dummy.rotation.set(0, b.turn, 0);
+      dummy.scale.setScalar(Math.max(.001, r));
+      dummy.updateMatrix();
+      p.meshes.forEach(m => m.setMatrixAt(k, dummy.matrix));
+    });
+    p.meshes.forEach(m => { m.instanceMatrix.needsUpdate = true; });
+  }
+  const student = player('#7b3f8c', '#ffffff', { coat: true });
+  student.userData.up.add(box(.62, .78, .34, '#f2b51b', 0, 1.45, -.48));
+  scene.add(student);
+
+  // ---------- Milestones
+  const trophies = entries.filter(e => e.milestone).map(e => {
+    const { t, trophy: kind } = e.milestone, { object, update } = trophy(kind), hockey = e.lane === 'hockey';
+    const where = hockey ? t + .16 : e.end - .5 * GAP, base = hockey ? 0 : TOP * BOOK;
+    object.position.copy(at(where, hockey ? 0 : side.school(), base));
+    scene.add(object);
+    return { e, t, object, update };
+  });
+  const swiss = trophies.filter(x => x.e.lane === 'hockey');
+
   // ---------- Buildings beside each start
-  const animated = rails.filter(e => e.scenery !== 'none').map(e => {
+  const animated = entries.filter(e => e.scenery !== 'none').map(e => {
     const s = e.lane === 'school' ? -1 : 1, g = new T.Group(), update = buildScenery(g, e, s);
     g.position.copy(at(e.start + .2, s * (e.lane === 'school' ? 15.5 : 18)));
     scene.add(g);
@@ -257,7 +324,8 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
   const me = player('#24509c', '#ffffff'), office = player('#0d1f3c', '#e9eef2', { coat: true });
   const mates = [[-2.2, .1], [2, .17], [-1.2, .3], [2.3, -.07]].map(([u, d]) => ({ u, d, p: player('#24509c', '#ffffff') }));
   scene.add(me, office, ...mates.map(m => m.p));
-  const jersey = (p, t) => { const c = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0]; p.userData.A.color.set(c.colours[0]); p.userData.B.color.set(c.colours[1]); };
+  let today = FROM;
+  const jersey = (p, t) => { const c = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0]; const [a, b] = swiss.some(x => today >= x.t - .02 && today < x.t + SHOWN + .02) ? ['#d2232f', '#ffffff'] : c.colours; p.userData.A.color.set(a); p.userData.B.color.set(b); };
   const skateTo = (p, t, u, phase) => {
     const d = p.userData, k = Math.sin(t * S * .55 + phase);
     p.position.copy(at(t, u, .02));
@@ -288,6 +356,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
   return {
     render(t, intro, dt) {
       time += dt;
+      today = t;
       const onIce = Math.min(t, ICE - .03), board = smooth((t - HAND + .1) / .22);
 
       // Skaters. The team stops at the end of the ice and you go on.
@@ -312,6 +381,8 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
         head += LEN * k;
       }
       place(mainEngine, head, mainU);
+      const job = mainWagons.findLast(w => w.e.start <= t) ?? mainWagons[0];
+      enginePaint.color.set(job.e.colour ?? '#1e5a96');
       office.visible = board >= .98;
       office.position.copy(deck.position);
       office.position.y = 1;
@@ -328,6 +399,27 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
         cars.forEach((c, i) => place(c, p + i * LEN, u));
         if (t >= e.start && (e.end === null || t < e.end)) tags.push({ entry: e, at: at(p, u(p), 3.6) });
       }
+
+      // The student climbs the books
+      student.visible = false;
+      for (const p of paths) {
+        const near = t > p.e.start - 6 && t < p.e.end + 1.2;
+        p.meshes.forEach(m => { m.visible = near; });
+        if (!near) continue;
+        growBooks(p, t);
+        if (t < p.e.start - .3 || t > p.e.end + 1) continue;
+        const q = clamp(t, p.e.start + .5 * GAP, p.e.end - 1.6 * GAP), walk = clamp(p.e.end - 1.6 * GAP - t, 0, .1) * 10 * Math.sin(t * S * 1.37);
+        student.visible = true;
+        student.position.copy(at(q, side.school(), topOf(p, q) + .12));
+        student.rotation.y = Math.PI;
+        student.userData.L.rotation.x = walk * .6;
+        student.userData.r.rotation.x = -walk * .6;
+        if (t >= p.e.start && t < Math.min(p.e.end, (p.e.milestone?.t ?? p.e.end) - .02)) tags.push({ entry: p.e, at: at(q, side.school(), topOf(p, q) + 3.1) });
+      }
+      for (const x of trophies) {
+        x.object.visible = Math.abs(x.object.position.z - cz(t)) < 170;
+        if (x.object.visible) x.update(time, smooth((t - x.t + .03) / .1));
+      }
       for (const { g, update } of animated) { g.visible = Math.abs(g.position.z - cz(t)) < 190; if (g.visible) update?.(time); }
 
       // Camera: starts high over the whole valley, then settles behind you
@@ -336,7 +428,9 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE }) {
       look.set(cx(t + .3), 1, cz(t) - 9 - 30 * k);
       cam.position.copy(from);
       cam.lookAt(look);
-      const off = wide ? mix(170, 220, k) : 0;
+      // Clear of the card, and further over while school is on the left
+      const lean = Math.max(0, ...paths.map(p => smooth((t - p.e.start + .6) / .6) * smooth((p.e.end + .5 - t) / .4)));
+      const off = wide ? mix(165 + 95 * lean, 220, k) : W * .13 * lean;
       if (off > 1) cam.setViewOffset(W, H, -off, 0, W, H); else cam.clearViewOffset();
 
       const i = Math.max(0, SKY.findLastIndex(s => s[0] <= t)), a = SKY[i], b = SKY[Math.min(i + 1, SKY.length - 1)], q = b === a ? 0 : (t - a[0]) / (b[0] - a[0]), un = sky.material.uniforms;

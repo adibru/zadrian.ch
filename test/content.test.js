@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { parseContent, parseCv, renderPage } from '../src/content.js';
 import { activeAt, handover, iceEnd, laneState } from '../src/tracks.js';
 
@@ -28,7 +28,7 @@ test('entries on the same lane row never overlap', () => {
 
 test('mistakes in the Markdown are named with their place', () => {
   assert.equal(parseCv(entry()).entries.length, 1);
-  assert.throws(() => parseCv(entry('- Colour: red\n')), /line 11.*unknown field/);
+  assert.throws(() => parseCv(entry('- Color: red\n')), /line 11.*unknown field/);
   assert.throws(() => parseCv(entry().replace('2020-06', 'June')), /Job.*not a date/);
   assert.throws(() => parseCv(entry().replace('2020-06', '2019-06')), /before the start/);
 });
@@ -44,6 +44,18 @@ test('date text comes from Dates unless Shown as is set', () => {
   assert.equal(when('Marketing Manager'), 'January 2017 to August 2019');
   assert.equal(when('Chief of Staff to the CTO of Security'), 'Since February 2026');
   assert.equal(when('HC Ajoie'), '2007 to 2009');
+});
+
+test('milestones and stops are read and checked', () => {
+  assert.equal(cv.entries.filter(e => e.milestone).length, 3);
+  assert.equal(cv.entries.find(e => e.title === 'EHC Kloten').stop.sign, 'WINTERTHUR');
+  assert.throws(() => parseCv(entry('- Milestone: 2020-05, Done\n')), /Trophy/);
+  assert.throws(() => parseCv(entry('- Milestone: 2021-05, Done\n- Trophy: cap\n')), /outside/);
+});
+
+test('every logo named in the Markdown has a file', () => {
+  const files = readdirSync(new URL('../content/logos/', import.meta.url)).map(f => f.replace(/\.\w+$/, ''));
+  for (const e of cv.entries) if (e.logo) assert.ok(files.includes(e.logo), e.logo);
 });
 
 test('points and career totals are added up from the clubs', () => {

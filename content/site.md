@@ -32,10 +32,11 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Previous: Previous stop
 - Next: Next stop
 - Slider: Date on the timeline
-- Scene: A skater on a river of ice with railway tracks for school and work beside it
+- Scene: A skater on a river of ice with a path of books for school and railway tracks for work beside it
 - Handover title: The main track changes
 - Handover text: {seasons} seasons, {games} league games and {points} points. In May 2020, Puzzle ITC takes over.
 - Date range: {start} to {end}
 - Date open: Since {start}
 - Points: points
+- Milestone: Milestone
 - Months: January February March April May June July August September October November December

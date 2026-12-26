@@ -8,10 +8,21 @@ const FROM = entries[0].start, TO = now(), HAND = handover(entries), ICE = iceEn
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const MONTHS = labels.Months.split(' ').map(m => m.slice(0, 3));
 
-// ---------- Scroll position and date. Time is linear, except that it slows down at the handover.
-const INTRO = .7, YEAR = .55, SLOW = 5, S0 = HAND - .2, S1 = HAND + .3;
-const units = t => t <= S0 ? t - FROM : t <= S1 ? S0 - FROM + (t - S0) * SLOW : S0 - FROM + (S1 - S0) * SLOW + t - S1;
-const date = u => { const a = S0 - FROM, b = a + (S1 - S0) * SLOW; return u <= a ? FROM + u : u <= b ? S0 + (u - a) / SLOW : S1 + u - b; };
+// ---------- Scroll position and date. Time is linear, except that it slows down at milestones and at the handover.
+const INTRO = .7, YEAR = .55, SHOWN = .28;
+const milestones = entries.filter(e => e.milestone).map(e => ({ ...e.milestone, entry: e })).sort((a, b) => a.t - b.t);
+const slow = [...milestones.map(m => [m.t - .02, m.t + SHOWN, 3]), [HAND - .2, HAND + .3, 5]].sort((a, b) => a[0] - b[0]);
+const legs = []; // [date from, date to, speed factor, scroll units at the start]
+for (let t = FROM, u = 0, i = 0; i <= slow.length; i++) {
+  const [a, b, k] = slow[i] ?? [TO, TO, 1];
+  legs.push([t, a, 1, u]);
+  u += a - t;
+  legs.push([a, b, k, u]);
+  u += (b - a) * k;
+  t = b;
+}
+const units = t => { const [a, , k, u] = legs.findLast(l => l[0] <= t) ?? legs[0]; return u + (t - a) * k; };
+const date = v => { const [a, , k, u] = legs.findLast(l => l[3] <= v) ?? legs[0]; return a + (v - u) / k; };
 let vh = 1;
 const scrollOf = t => (INTRO + units(t) * YEAR) * vh;
 const dateAt = y => clamp(date((y / vh - INTRO) / YEAR), FROM, TO);
@@ -25,7 +36,8 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 let panelKey = '';
 function drawPanel(t) {
   const m = Math.floor(t * 12 + 1e-6), hand = t > HAND - .1 && t < HAND + .12;
-  const key = `${m} ${hand}`;
+  const reached = milestones.find(x => t >= x.t - .01 && t < x.t + SHOWN);
+  const key = `${m} ${hand} ${reached?.t}`;
   if (key === panelKey) return;
   panelKey = key;
   const mid = (m + .5) / 12, main = mid < HAND ? 'hockey' : 'work';
@@ -46,11 +58,14 @@ function drawPanel(t) {
       if (extra) org.className = 'beside';
       row.append(el('h2', extra ? 'beside' : '', e.title), org);
       if (e.stats) row.append(el('p', 'stats', e.stats.text));
+      if (e.stop && mid >= e.stop.t) row.append(el('p', 'stats', e.stop.text));
       if (e.text && e.main) row.append(el('p', 'text', e.text));
     }
     return row;
   });
-  $('panel').replaceChildren(top, ...rows);
+  // Where a milestone or a loan needs the room, a phone leaves out the longer text.
+  $('panel').classList.toggle('tight', !!reached || states[0].active.some(e => e.stop && mid >= e.stop.t));
+  $('panel').replaceChildren(top, ...(reached ? [el('p', 'reached', `${labels.Milestone}: ${reached.text}`)] : []), ...rows);
 }
 
 // ---------- Chart: every entry on its track, and the slider
@@ -68,10 +83,13 @@ function drawChart() {
   out.push(s('path', { d: `M${X(FROM)} ${Y.hockey * k}H${X(ICE)}L${X(HAND + .5)} ${Y.work * k}H${X(TO)}`, fill: 'none', stroke: '#0d1f3c', 'stroke-width': 18 * k, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
   for (const e of entries) {
     const a = X(e.start), b = X(Math.min(e.end ?? TO, TO)), t = e.main ? 12 * k : 6 * k;
-    const r = s('rect', { x: a + .75, y: mid(e) - t / 2, width: Math.max(1, b - a - 1.5), height: t, rx: 2, fill: COLOUR[e.lane] });
+    const r = s('rect', { x: a + .75, y: mid(e) - t / 2, width: Math.max(1, b - a - 1.5), height: t, rx: 2, fill: e.main || e.lane === 'school' ? COLOUR[e.lane] : '#5aa3d6' });
     r.append(s('title', {}, `${e.title}, ${e.when}`));
     out.push(r);
   }
+  const diamond = (t, y, r, fill) => s('path', { d: `M${X(t)} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z`, fill, stroke: '#0d1f3c', 'stroke-width': 2 });
+  for (const x of milestones) { const n = diamond(x.t, mid(x.entry), 6.5 * k, '#fff'); n.append(s('title', {}, x.text)); out.push(n); }
+  for (const e of entries) if (e.stop) { const n = s('circle', { cx: X(e.stop.t), cy: mid(e), r: 3 * k, fill: '#fff' }); n.append(s('title', {}, e.stop.text)); out.push(n); }
   const step = width < 500 ? 5 : width < 900 ? 2 : 1;
   for (let y = Math.ceil(FROM); y <= TO; y++) if (y % step === 0 && X(y) < width - 16) out.push(s('text', { x: X(y), y: h - 3, 'text-anchor': 'middle' }, width < 1500 && step === 1 ? `’${String(y).slice(2)}` : y));
   out.push(s('path', { id: 'here', d: `M0 0V${h - 18}`, stroke: '#0d1f3c', 'stroke-width': 3 }), s('circle', { id: 'knob', cy: 5, r: 5, fill: '#0d1f3c' }));
@@ -88,10 +106,11 @@ function moveChart(t) {
 }
 const dragTo = e => scrollTo({ top: scrollOf(clamp(FROM + (e.clientX - chart.getBoundingClientRect().left - 6) / (width - 12) * (TO - FROM), FROM, TO)), behavior: 'instant' });
 chart.addEventListener('pointerdown', e => { chart.setPointerCapture(e.pointerId); dragTo(e); });
+chart.addEventListener('mousedown', e => e.preventDefault()); // no focus ring for the mouse
 chart.addEventListener('pointermove', e => { if (chart.hasPointerCapture(e.pointerId)) dragTo(e); });
 
-// ---------- Stops: every date on which something starts
-const STOPS = [...new Set(entries.map(e => e.start))].sort((a, b) => a - b).map((t, i) => (i ? Math.min(t + .06, TO) : t));
+// ---------- Stops: every date on which something starts, a milestone is reached or a loan begins
+const STOPS = [...new Set(entries.flatMap(e => [e.start, e.milestone?.t, e.stop?.t].filter(Boolean)))].sort((a, b) => a - b).map((t, i) => (i ? Math.min(t + .06, TO) : t));
 let goal = null, goalTimer = 0;
 function step(dir) {
   const t = goal ?? dateAt(scrollY);
@@ -116,11 +135,11 @@ function drawTags(tags) {
   const box = $('tags'), W = box.clientWidth, H = box.clientHeight, left = innerWidth >= 820 ? 402 : 6, seen = new Set(), rows = [];
   for (const { entry, x, y } of tags) {
     let n = tagNodes.get(entry);
-    if (!n) { n = el('span', entry.lane, entry.title); box.append(n); n.w = n.offsetWidth; tagNodes.set(entry, n); }
+    if (!n) { n = el('span', entry.lane, entry.title); box.append(n); n.w = n.offsetWidth; n.h = n.offsetHeight; tagNodes.set(entry, n); }
     const px = clamp(x * W - n.w / 2, left, W - n.w - 6);
-    let py = clamp(y * H - 34, 6, H - 34);
-    for (const r of rows) if (Math.abs(r.y - py) < 34 && px < r.x + r.w + 6 && r.x < px + n.w + 6) py = r.y - 36;
-    rows.push({ x: px, y: py, w: n.w });
+    let py = clamp(y * H - n.h, 6, H - n.h);
+    for (const r of rows) if (py < r.y + r.h + 4 && r.y < py + n.h + 4 && px < r.x + r.w + 6 && r.x < px + n.w + 6) py = r.y - n.h - 4;
+    rows.push({ x: px, y: py, w: n.w, h: n.h });
     n.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
     n.hidden = false;
     seen.add(entry);
@@ -160,7 +179,8 @@ drawChart();
 new ResizeObserver(() => { const at = dateAt(scrollY), inside = scrollY > vh * INTRO && scrollY < scrollOf(TO); measure(); drawChart(); seenState = ''; if (inside) scrollTo({ top: scrollOf(at), behavior: 'instant' }); }).observe($('stage'));
 requestAnimationFrame(frame);
 
+const logos = import.meta.glob('../content/logos/*', { eager: true, query: '?url', import: 'default' });
 import('./scene.js')
-  .then(m => m.createScene($('scene'), { entries, FROM, TO, HAND, ICE }))
+  .then(m => m.createScene($('scene'), { entries, FROM, TO, HAND, ICE, SHOWN, logoUrl: name => logos[`../content/logos/${name}.svg`] ?? logos[`../content/logos/${name}.png`] }))
   .then(s => { scene = s; seenState = ''; $('load').classList.add('off'); })
   .catch(e => { console.error(e); $('load').textContent = labels['No 3D']; });

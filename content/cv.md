@@ -34,10 +34,12 @@ First professional contract.
 - Shown as: 2009 to 2011
 - Main track: yes
 - Sign: AMBRÌ
+- Milestone: 2010-04, Two games for the Swiss national team, with one assist
+- Trophy: flags
 - Stats: 91 games, 10 goals, 22 assists
 - Colours: #2a5fae #ffffff
 
-Step up to the top Swiss league, and two games for the Swiss national team.
+Step up to the top Swiss league.
 
 ### Genève-Servette HC
 
@@ -101,26 +103,15 @@ The most productive years, with 40 points in the 2016/17 season.
 ### EHC Kloten
 
 - Organisation: Swiss League
-- Dates: 2018-05 to 2019-10
-- Shown as: 2018 to 2019
+- Dates: 2018-05 to 2020-04
+- Shown as: 2018 to 2020
 - Main track: yes
 - Sign: KLOTEN
-- Stats: 23 games, 3 goals, 0 assists
+- Stop: 2019-11, WINTERTHUR, On loan at EHC Winterthur
+- Stats: 37 games, 5 goals, 7 assists
 - Colours: #24509c #d2232f
 
-Return to the club of the junior years.
-
-### EHC Winterthur
-
-- Organisation: Swiss League, on loan from Kloten
-- Dates: 2019-11 to 2020-04
-- Shown as: 2019 to 2020
-- Main track: yes
-- Sign: WINTERTHUR
-- Stats: 14 games, 2 goals, 7 assists
-- Colours: #c8202f #ffffff
-
-The last months on the ice. Retired in May 2020.
+Return to the club of the junior years. Includes 14 games on loan in Winterthur. Retired in May 2020.
 
 ## School
 
@@ -140,6 +131,8 @@ System, network and hardware management, and IT security.
 - Dates: 2015-08 to 2016-10
 - Shown as: 2015 to 2016
 - Sign: MARKETING
+- Milestone: 2016-10, Federal diplomas in marketing and in sales
+- Trophy: diplomas
 - Scenery: school
 - To confirm: start and end months
 
@@ -151,6 +144,10 @@ Two federal diplomas, one in marketing and one in sales.
 - Dates: 2019-09 to 2023-07
 - Shown as: 2019 to 2023
 - Sign: ZHAW
+- Logo: zhaw
+- Colour: #0064a6
+- Milestone: 2023-07, Bachelor's degree in Business Information Technology
+- Trophy: cap
 - Scenery: campus
 - To confirm: start and end months
 
@@ -183,19 +180,11 @@ Integrated an acquired company into the department and led a full website redesi
 - Dates: 2020-05 to 2023-03
 - Main track: yes
 - Sign: PUZZLE ITC
+- Logo: puzzle
+- Colour: #1e5a96
 - Scenery: containers
 
-Helped customers move to container platforms and migrate their workloads, on their own servers or in the cloud.
-
-### Product Owner, APPUiO
-
-- Organisation: Puzzle ITC
-- Dates: 2020-06 to 2024-06
-- Sign: APPUIO
-- Scenery: none
-- Lane: 3
-
-Product ownership of a container platform, next to project work.
+Helped customers move to container platforms and migrate their workloads, on their own servers or in the cloud. Also product owner of APPUiO from June 2020 to June 2024.
 
 ### Division co-lead
 
@@ -204,6 +193,8 @@ Product ownership of a container platform, next to project work.
 - Shown as: April 2023 to February 2026
 - Main track: yes
 - Sign: CO-LEAD
+- Logo: puzzle
+- Colour: #1e5a96
 - Scenery: team
 
 Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led the platform engineering initiative for the whole company.
@@ -214,6 +205,7 @@ Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led 
 - Dates: 2026-02 to today
 - Main track: yes
 - Sign: CISCO
+- Colour: #0b7fab
 - Scenery: towers
 
 Current role.

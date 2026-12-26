@@ -1,7 +1,10 @@
 // Turns content/*.md into data. Runs at build time and in the tests, never in the browser.
 const LANES = ['Hockey', 'School', 'Work'];
-const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Stats', 'Colours', 'Scenery', 'Lane', 'To confirm'];
+const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Stop', 'Stats', 'Colours', 'Colour', 'Scenery', 'Lane', 'To confirm'];
 const SCENERY = ['none', 'school', 'campus', 'workshop', 'factory', 'containers', 'team', 'towers'];
+
+const TROPHIES = ['flags', 'diplomas', 'cap'];
+const COLOUR = /^#[0-9a-f]{6}$/i;
 
 const field = line => {
   const m = line.match(/^- ([^:]+): (.+)$/);
@@ -49,8 +52,23 @@ export function parseCv(md) {
     const stats = f.Stats?.match(/^(\d+) games?, (\d+) goals?, (\d+) assists?$/);
     if (f.Stats && !stats) throw new Error(`${at}: write "Stats" as "90 games, 26 goals, 40 assists".`);
     const colours = f.Colours?.split(/\s+/) ?? null;
-    if (lane === 'hockey' && !(colours?.length === 2 && colours.every(c => /^#[0-9a-f]{6}$/i.test(c)))) throw new Error(`${at}: "Colours" needs two values like #24509c #ffffff.`);
+    if (lane === 'hockey' && !(colours?.length === 2 && colours.every(c => COLOUR.test(c)))) throw new Error(`${at}: "Colours" needs two values like #24509c #ffffff.`);
+    if (f.Colour && !COLOUR.test(f.Colour)) throw new Error(`${at}: "Colour" needs a value like #1e5a96.`);
+    const during = (t, name) => { if (t < start || (end !== null && t > end)) throw new Error(`${at}: "${name}" lies outside "Dates".`); return t; };
+    let milestone = null, stop = null;
+    if (f.Milestone) {
+      const m = f.Milestone.match(/^(\S+), (.+)$/);
+      if (!m) throw new Error(`${at}: write "Milestone" as "2023-07, What was reached".`);
+      if (!TROPHIES.includes(f.Trophy)) throw new Error(`${at}: "Milestone" needs a "Trophy". Use ${TROPHIES.join(', ')}.`);
+      milestone = { t: during(month(m[1], at), 'Milestone'), text: m[2], trophy: f.Trophy };
+    }
+    if (f.Stop) {
+      const m = f.Stop.match(/^(\S+), ([^,]+), (.+)$/);
+      if (!m) throw new Error(`${at}: write "Stop" as "2019-11, SIGN, What happened".`);
+      stop = { t: during(month(m[1], at), 'Stop'), sign: m[2], text: m[3] };
+    }
     return {
+      milestone, stop, logo: f.Logo ?? null, colour: f.Colour ?? null,
       lane, title, text, start, end, scenery, colours,
       stats: stats ? { text: f.Stats, games: +stats[1], points: +stats[2] + +stats[3] } : null,
       org: f.Organisation, when: f['Shown as'] ?? null, sign: f.Sign,
@@ -96,7 +114,7 @@ export function renderPage(html, cv, labels) {
   const list = LANES.map(l => {
     const items = cv.entries.filter(e => e.lane === l.toLowerCase()).reverse();
     return `<section class="${l.toLowerCase()}"><h3>${esc(labels[l])}</h3><ol>${items.map(e =>
-      `<li><p class="when">${esc(e.when)}</p><h4>${esc(e.title)}</h4><p class="org">${esc(e.org)}${e.confirm ? ` <span class="tag">${esc(labels['Confirm tag'])}</span>` : ''}</p>${e.stats ? `<p class="stats">${esc(e.stats.text)}</p>` : ''}${e.text ? `<p>${esc(e.text)}</p>` : ''}</li>`).join('')}</ol></section>`;
+      `<li><p class="when">${esc(e.when)}</p><h4>${esc(e.title)}</h4><p class="org">${esc(e.org)}${e.confirm ? ` <span class="tag">${esc(labels['Confirm tag'])}</span>` : ''}</p>${e.stats ? `<p class="stats">${esc(e.stats.text)}</p>` : ''}${e.text ? `<p>${esc(e.text)}</p>` : ''}${e.milestone ? `<p class="milestone">${esc(labels.Milestone)}: ${esc(e.milestone.text)}</p>` : ''}</li>`).join('')}</ol></section>`;
   }).join('');
   const draft = cv.entries.some(e => e.confirm) ? `<p class="draft">${esc(labels['Draft note'])}</p>` : '';
   return html.replace(/\{\{(.+?)\}\}/g, (_, key) => {
