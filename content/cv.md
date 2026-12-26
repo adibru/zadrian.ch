@@ -175,7 +175,7 @@ Return to the club of the junior years. The figures include the loan. Retired in
 - Carries: backpack
 - Detail: 2004-01, tower PC
 
-System, network and hardware management, and IT security.
+System, network and hardware management, and IT security. Vocational baccalaureate (BM1) at Berufsbildungsschule Winterthur, 2003 to 2006.
 
 ### Marketing and sales diplomas
 
@@ -211,9 +211,8 @@ Started while still playing professionally.
 ### Marketing Manager
 
 - Organisation: Rheinmetall, Industrial & Laser Solutions
-- Dates: 2017-01 to 2018-04
+- Dates: 2017-01 to 2019-08
 - Sign: RHEINMETALL
-- To confirm: end date from memory, not checked on LinkedIn yet
 - Logo: rheinmetall
 - Colour: #33475b
 - Scenery: factory
@@ -235,20 +234,31 @@ Integrated an acquired company into the department and led a full website redesi
 
 Consulted companies and led projects to build Kubernetes platforms, in the cloud or on their own servers, with a focus on open source. Also product owner of APPUiO from June 2020 to June 2024.
 
-### Division co-lead
+### Co-Lead /cicd & /container
 
 - Organisation: Puzzle ITC
-- Dates: 2023-04 to 2026-01
-- Shown as: April 2023 to February 2026
+- Dates: 2023-04 to 2024-10
 - Main track: yes
 - Sign: CO-LEAD
-- Detail: 2024-10, platform
-- Detail: 2025-08, AI workloads
 - Logo: puzzle
 - Colour: #1e5a96
 - Scenery: team
 
-Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led the platform engineering initiative for the whole company.
+Co-led a team of 18 Kubernetes and CI/CD engineers, with a focus on developing the division and its people. Also led the platform engineering initiative.
+
+### Co-Lead Platform Engineering
+
+- Organisation: Puzzle ITC
+- Dates: 2024-11 to 2026-01
+- Shown as: November 2024 to February 2026
+- Main track: yes
+- Sign: PLATFORM
+- Detail: 2024-11, platform
+- Detail: 2025-08, AI workloads
+- Logo: puzzle
+- Colour: #1e5a96
+
+Co-led a team of 18 platform engineers, with a focus on developing the division and its people. Led the platform engineering initiative for the whole company.
 
 ### Chief of Staff to the CTO of Security
 
