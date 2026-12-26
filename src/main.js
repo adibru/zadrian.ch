@@ -46,25 +46,27 @@ function drawPanel(t) {
   const top = el('div', 'date');
   top.append(el('strong', '', `${MONTHS[m % 12]} ${Math.floor(m / 12)}`), el('span', '', labels[['One track', 'One track', 'Two tracks', 'Three tracks'][running]]));
   const rows = states.map(({ lane, active, state }) => {
-    const name = labels[lane[0].toUpperCase() + lane.slice(1)], row = el('section', `track ${lane}`);
+    const name = labels[lane[0].toUpperCase() + lane.slice(1)], row = el('section', `track ${lane}`), what = el('div', 'what'), more = el('div', 'more');
     if (!active.length) { row.classList.add('off'); row.append(el('p', '', `${name}: ${labels[state].toLowerCase()}`)); return row; }
     row.classList.toggle('main', lane === main);
-    row.append(el('p', 'lane', lane === main ? `${name}, ${labels['Main track'].toLowerCase()}` : name));
-    if (hand && lane === main) { row.append(el('h2', '', labels['Handover title']), el('p', '', labels['Handover text'])); return row; }
+    row.append(what, more);
+    what.append(el('p', 'lane', lane === main ? `${name}, ${labels['Main track'].toLowerCase()}` : name));
+    if (hand && lane === main) { what.append(el('h2', '', labels['Handover title'])); more.append(el('p', '', labels['Handover text'])); return row; }
     for (const e of active) {
       const org = el('p', '', e.org);
       if (e.confirm) org.append(' ', el('span', 'tag', labels['Confirm tag']));
       const extra = lane === main && !e.main;
       if (extra) org.className = 'beside';
-      row.append(el('h2', extra ? 'beside' : '', e.title), org);
-      if (e.stats) row.append(el('p', 'stats', e.stats));
-      for (const x of e.stops) if (mid >= x.start && mid < x.end) row.append(el('p', 'stats', x.text));
-      if (e.text && e.main) row.append(el('p', 'text', e.text));
+      what.append(el('h2', extra ? 'beside' : '', e.title), org);
+      if (e.stats) more.append(el('p', 'stats', e.stats));
+      for (const x of e.stops) if (mid >= x.start && mid < x.end) more.append(el('p', 'stats', x.text));
+      if (e.text && e.main) more.append(el('p', 'text', e.text));
     }
     return row;
   });
-  // Where a milestone or a loan needs the room, a phone leaves out the longer text.
-  $('panel').classList.toggle('tight', !!reached || states[0].active.some(e => e.stops.some(x => mid >= x.start && mid < x.end)));
+  // Where a loan needs the room, the longer text is left out. A phone does the same for a milestone.
+  $('panel').classList.toggle('loan', states[0].active.some(e => e.stops.some(x => mid >= x.start && mid < x.end)));
+  $('panel').classList.toggle('reaching', !!reached);
   $('panel').replaceChildren(top, ...(reached ? [el('p', 'reached', `${labels.Milestone}: ${reached.text}`)] : []), ...rows);
 }
 
@@ -132,7 +134,7 @@ addEventListener('keydown', e => {
 // ---------- Tags above the trains
 const tagNodes = new Map();
 function drawTags(tags) {
-  const box = $('tags'), W = box.clientWidth, H = box.clientHeight, left = innerWidth >= 820 ? 402 : 6, seen = new Set(), rows = [];
+  const box = $('tags'), W = box.clientWidth, H = box.clientHeight, left = 6, seen = new Set(), rows = [];
   for (const { entry, x, y } of tags) {
     let n = tagNodes.get(entry);
     if (!n) { n = el('span', entry.lane, entry.title); box.append(n); n.w = n.offsetWidth; n.h = n.offsetHeight; tagNodes.set(entry, n); }
@@ -161,10 +163,6 @@ function frame(ms) {
   if (state !== seenState) {
     seenState = state;
     $('hero').style.opacity = clamp(1 - intro * 1.8, 0, 1);
-    // On a phone the panel has its own place below the scene, so it is there from the start.
-    const show = innerWidth < 820 ? 1 : clamp(intro * 2.4 - 1.2, 0, 1);
-    $('panel').style.opacity = show;
-    $('panel').style.visibility = show ? 'visible' : 'hidden';
     drawPanel(t);
     moveChart(t);
     $('prev').disabled = scrollY < 2;

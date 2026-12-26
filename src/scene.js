@@ -562,9 +562,9 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       look.set(cx(t + .3), 1, cz(t) - 9 - 30 * k);
       cam.position.copy(from);
       cam.lookAt(look);
-      // Clear of the card, and further over while school is on the left
+      // Clear of the opening title, and further over while school is on the left
       const lean = Math.max(0, ...paths.map(p => smooth((t - p.e.start + .6) / .6) * smooth((p.e.end + .5 - t) / .4)));
-      const off = wide ? mix(165 + 95 * lean, 220, k) : W * .13 * lean;
+      const off = wide ? mix(50 * lean, 220, k) : W * .13 * lean;
       if (off > 1) cam.setViewOffset(W, H, -off, 0, W, H); else cam.clearViewOffset();
 
       const i = Math.max(0, SKY.findLastIndex(s => s[0] <= t)), a = SKY[i], b = SKY[Math.min(i + 1, SKY.length - 1)], q = b === a ? 0 : (t - a[0]) / (b[0] - a[0]), un = sky.material.uniforms;

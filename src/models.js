@@ -290,7 +290,14 @@ export const DETAIL = {
     const stone = kit('#b7b2a6', { roughness: .95 }), dark = kit('#14171c', { roughness: 1, envMapIntensity: .1, side: T.DoubleSide }), light = kit('#ffe2a0', { emissive: '#ffcf70', emissiveIntensity: 1.6 });
     const portal = group(mesh(new T.ExtrudeGeometry(wall, { depth: 1, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2 }), stone, 0, 0, -1), mesh(new T.ExtrudeGeometry(lining, { depth: .35, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2 }), '#8d8779', 0, 0, .05));
     const tube = new T.CylinderGeometry(3.32, 3.32, 16, 24, 1, true).rotateX(Math.PI / 2).translate(0, 2.6, -8.6);
+    // Round above, upright walls below
+    for (let p = tube.attributes.position, i = 0; i < p.count; i++) if (p.getY(i) < 2.59) p.setX(i, 3.32 * (Math.sign(Math.round(p.getX(i) * 100)) || 1));
     portal.add(mesh(tube, dark), box(6.6, .1, 16, '#2b3036', 0, 0, -8.6), mesh(new T.CircleGeometry(3.4, 24), dark, 0, 2.6, -16), box(12.6, .3, 1.5, '#d8d3c6', 0, 7.55, -.5));
+    // Rock over the tube, so it still looks like a mountain from the side
+    const cover = new T.CylinderGeometry(6.6, 5.4, 17, 30, 14, true, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2), q = cover.attributes.position;
+    for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), n = 1 + .09 * Math.sin(x * 1.7 + z * 1.1) + .07 * Math.sin(y * 2.3 - z * 1.9); q.setXYZ(i, x * n, y * n * 1.12 - .3, z - 9.4); }
+    cover.computeVertexNormals();
+    portal.add(mesh(cover, kit('#6a7078', { roughness: 1, flatShading: true, side: T.DoubleSide })));
     for (let z = -1.5; z > -15; z -= 2.2) for (const x of [-1.5, 1.5]) portal.add(box(.5, .08, 1.1, light, x, 5.35, z));
     const map = signTexture(1024, 150, (c, w, h) => { c.fillStyle = '#1f6b3a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.font = `800 ${h * .72}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(labels.Tunnel, w / 2, h * .54); });
     portal.add(mesh(new T.BoxGeometry(6, .88, .12), kit('#ffffff', { map }), 0, 6.75, .2));
@@ -310,7 +317,7 @@ export const DETAIL = {
     road.receiveShadow = true;
     const car = c => bake(group(box(1.5, .5, 3.3, c, 0, .55, 0), mesh(new RoundedBoxGeometry(1.32, .55, 1.8, 4, .2), glass, 0, 1, -.1), box(1.2, .07, 1.3, c, 0, 1.29, -.1), ...[-.72, .72].flatMap(x => [-1.05, 1.05].map(z => { const w = mesh(new T.CylinderGeometry(.3, .3, .2, 18), '#1a1d22', x, .32, z); w.rotation.z = Math.PI / 2; return w; })), ...[-.5, .5].flatMap(x => [box(.3, .14, .08, light, x, .62, 1.64), box(.3, .14, .08, kit('#d2232f', { emissive: '#d2232f', emissiveIntensity: .7 }), x, .62, -1.64)])));
     const cars = ['#d2232f', '#e9eef2', '#1e5a96', '#f2b51b'].map(car);
-    const rock = group(peak(7, -14, 24), peak(24, -22, 40));
+    const rock = group(peak(4, -30, 25), peak(26, -40, 42));
     const g = group(rock, bake(portal), road, ...cars);
     g.position.set(14.5, 0, 0);
     g.rotation.y = -.16;
