@@ -1,10 +1,10 @@
 // Turns content/*.md into data. Runs at build time and in the tests, never in the browser.
 const LANES = ['Hockey', 'School', 'Work'];
-const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Number', 'Detail', 'Stop', 'Stop logo', 'Stop colours', 'Stop number', 'Games', 'Playoffs', 'Relegation', 'Figures', 'Colours', 'Colour', 'Scenery', 'Carries', 'To confirm'];
+const FIELDS = ['Organisation', 'Dates', 'Shown as', 'Main track', 'Sign', 'Logo', 'Milestone', 'Trophy', 'Number', 'Detail', 'Story', 'Stop', 'Stop logo', 'Stop colours', 'Stop number', 'Games', 'Playoffs', 'Relegation', 'Figures', 'Colours', 'Colour', 'Scenery', 'Carries', 'To confirm'];
 const SCENERY = ['none', 'school', 'campus', 'factory', 'containers', 'team', 'towers'];
 
 const BAGS = ['backpack', 'shoulder bag'];
-const DETAILS = ['planes', 'mountains', 'full terrace', 'empty stands', 'masks', 'tower PC', 'laptop', 'home office'];
+const DETAILS = ['planes', 'mountains', 'gotthard tunnel', 'full terrace', 'empty stands', 'masks', 'tower PC', 'laptop', 'home office'];
 const ROUNDS = ['Games', 'Playoffs', 'Relegation'];
 const TROPHIES = ['flags', 'diplomas', 'cap'];
 const COLOUR = /^#[0-9a-f]{6}$/i;
@@ -29,7 +29,7 @@ export function parseCv(md) {
     if (!line) return;
     if (line.startsWith('### ')) {
       if (!lane) throw new Error(`${where}: an entry needs a track heading above it.`);
-      entry = { lane, title: line.slice(4), text: '', where, f: { stops: [], details: [], rounds: [] } };
+      entry = { lane, title: line.slice(4), text: '', where, f: { stops: [], details: [], story: [], rounds: [] } };
       cv.entries.push(entry);
     } else if (line.startsWith('## ')) {
       const name = line.slice(3);
@@ -42,6 +42,7 @@ export function parseCv(md) {
       if (!kv || !FIELDS.includes(kv[0])) throw new Error(`${where}: unknown field in "${line}". Use ${FIELDS.join(', ')}.`);
       // A club can have several stops. The logo and colours belong to the stop above them.
       if (ROUNDS.includes(kv[0])) entry.f.rounds.push(kv);
+      else if (kv[0] === 'Story') entry.f.story.push(kv[1]);
       else if (kv[0] === 'Detail') entry.f.details.push(kv[1]);
       else if (kv[0] === 'Stop') entry.f.stops.push({ Stop: kv[1] });
       else if (kv[0].startsWith('Stop ')) {
@@ -76,6 +77,11 @@ export function parseCv(md) {
       if (!m || !DETAILS.includes(m[2])) throw new Error(`${at}: write "Detail" as "2018-11, planes". Use ${DETAILS.join(', ')}.`);
       return { t: during(month(m[1], at), 'Detail'), kind: m[2] };
     });
+    const story = f.story.map(x => {
+      const m = x.match(/^(\S+), (.+)$/);
+      if (!m) throw new Error(`${at}: write "Story" as "2022-11, What happened".`);
+      return { t: during(month(m[1], at), 'Story'), text: m[2] };
+    });
     let milestone = null;
     if (f.Milestone) {
       const m = f.Milestone.match(/^(\S+), (.+)$/);
@@ -91,7 +97,7 @@ export function parseCv(md) {
       return { start: during(month(m[1], at), 'Stop'), end: during(month(m[2], at, true), 'Stop'), sign: m[3], text: m[4], logo: x['Stop logo'] ?? null, colours: pair, number: x['Stop number'] ?? null };
     });
     return {
-      milestone, stops, details, number: f.Number ?? null, carries: f.Carries ?? null, logo: f.Logo ?? null, colour: f.Colour ?? null,
+      milestone, stops, details, story, number: f.Number ?? null, carries: f.Carries ?? null, logo: f.Logo ?? null, colour: f.Colour ?? null,
       lane, title, text, start, end, scenery, colours,
       rounds, hidden: f.Figures === 'hidden',
       org: f.Organisation, when: f['Shown as'] ?? null, sign: f.Sign,

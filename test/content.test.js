@@ -74,6 +74,8 @@ test('jersey numbers and details of the time are read and checked', () => {
   assert.deepEqual(club('- Detail: 2020-05, masks\n- Detail: 2020-06, laptop\n').details.map(d => d.kind), ['masks', 'laptop']);
   assert.throws(() => club('- Detail: 2020-05, dragons\n'), /planes/);
   assert.throws(() => club('- Detail: 2021-05, masks\n'), /outside "Dates"/);
+  assert.deepEqual(club('- Story: 2020-05, Something new, and big\n').story.map(s => s.text), ['Something new, and big']);
+  assert.throws(() => club('- Story: Something new\n'), /write "Story"/);
   assert.throws(() => club('- Number: 197\n'), /jersey number/);
   assert.equal(cv.entries.find(e => e.title === 'EHC Kloten').number, '79');
 });

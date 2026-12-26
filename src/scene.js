@@ -1,7 +1,11 @@
 // The 3D scene. One axis is time: a point at date t lies at z = -(t - FROM) * S.
 // The hockey ice runs down the middle, school on the left as a path of books, side jobs on rails on the right.
 import * as T from 'three';
-import { DETAIL, backNumber, bookGeometry, buildScenery, box, container, drawBanner, drawSign, group, kit, mesh, player, put, signTexture, trophy } from './models.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { LIGHT, NOISE, conifer, foliage, grass, gravel, leafy, soil } from './nature.js';
+import { aiStory } from './story.js';
+import { DETAIL, bake, backNumber, bookGeometry, buildScenery, box, container, drawBanner, drawSign, group, kit, mesh, player, put, signTexture, trophy } from './models.js';
 
 const S = 30;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
@@ -12,6 +16,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   const R = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
   R.shadowMap.enabled = true;
+  R.shadowMap.type = T.PCFShadowMap;
   host.append(R.domElement);
   await Promise.race([document.fonts.load('800 60px "Saira Condensed"'), new Promise(r => setTimeout(r, 2000))]).catch(() => {});
 
@@ -27,13 +32,18 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .3, 1600);
   scene.fog = new T.Fog('#ffffff', 50, 170);
-  const hemi = new T.HemisphereLight('#ffffff', '#9fb6c8', 1.15), sun = new T.DirectionalLight('#fff3de', 2.6);
+  const hemi = new T.HemisphereLight('#ffffff', '#9fb6c8', .62), sun = new T.DirectionalLight('#fff3de', 2.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.radius = 2.5;
+  sun.shadow.mapSize.setScalar(LIGHT ? 1024 : 2048);
   sun.shadow.bias = -.0008;
   sun.shadow.normalBias = .05;
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 34, bottom: -26, near: 1, far: 100 });
   scene.add(hemi, sun, sun.target);
+  // A soft room of light, so ice, glass and metal have something to reflect
+  const pm = new T.PMREMGenerator(R);
+  scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+  scene.environmentIntensity = .16;
 
   const cx = t => 6 * Math.sin((t - FROM) * .5), cz = t => -(t - FROM) * S;
   const at = (t, u = 0, y = 0) => new T.Vector3(cx(t) + u, y, cz(t));
@@ -64,14 +74,21 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
     return o;
   }
 
+  // An upright side for a strip, such as the web of a rail
+  function wall(a, b, o, y0, y1, material, u = () => 0) {
+    const g = strip(a, b, o, o, 0, material, u).geometry, p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, i % 2 ? y1 : y0);
+    g.computeVertexNormals();
+  }
+
   // ---------- Ice, with skate marks, years and club names painted in
   const START = FROM - 1.2;
-  const marks = signTexture(512, 1024, (c, w, h) => {
-    c.fillStyle = '#e3f3fa';
+  const marks = signTexture(1024, 2048, (c, w, h) => {
+    c.fillStyle = '#c3dfec';
     c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 150; i++) {
-      c.strokeStyle = `rgba(${rnd() < .5 ? '255,255,255' : '120,170,200'},${.15 + rnd() * .35})`;
-      c.lineWidth = 1 + rnd() * 1.6;
+    for (let i = 0; i < 420; i++) {
+      c.strokeStyle = `rgba(${rnd() < .5 ? '255,255,255' : '105,160,190'},${.25 + rnd() * .45})`;
+      c.lineWidth = .6 + rnd() * 1.1;
       const x = rnd() * w, y = rnd() * h, b = rnd() * 160 - 80;
       c.beginPath();
       c.moveTo(x, y);
@@ -81,7 +98,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   });
   marks.wrapT = T.RepeatWrapping;
   marks.repeat.set(1, Math.round((ICE - START) * 2));
-  strip(START, ICE, -ICE_HALF, ICE_HALF, 0, std('#ffffff', { map: marks, roughness: .18, metalness: .1 }));
+  strip(START, ICE, -ICE_HALF, ICE_HALF, 0, std('#ffffff', { map: marks, bumpMap: marks, bumpScale: 1.2, roughness: .16, metalness: .05, envMapIntensity: 2.5 }));
   const paint = c => std(c, { roughness: .3, transparent: true, opacity: .85 });
   const word = (text, color, t, len, half, u) => strip(t, t + len, -half, half, .03, std('#ffffff', {
     transparent: true, opacity: .85, depthWrite: false,
@@ -106,6 +123,9 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   for (const e of clubs) {
     const [a, b] = e.colours, g = group(box(.5, 5.6, .5, a, -4.7, 2.8, 0), box(.5, 5.6, .5, a, 4.7, 2.8, 0), box(9.9, .22, .6, b, 0, 6.8, 0));
     g.add(mesh(new T.BoxGeometry(9.9, 2.3, .3), std('#ffffff', { map: signTexture(1376, 320, (c, w, h) => drawBanner(c, w, h, e, a, readable(b, a))) }), 0, 5.55, 0));
+    for (const x of [-4.7, 4.7]) g.add(box(1, .16, 1, '#39465a', x, .1, 0), box(.62, .12, .62, b, x, .95, 0), box(.62, .12, .62, b, x, 4.2, 0));
+    for (const x of [-3, 0, 3]) g.add(box(.3, .12, .5, '#39465a', x, 7, .25), mesh(new T.SphereGeometry(.13, 12, 8), std('#fff6d8', { emissive: '#ffe9a8', emissiveIntensity: 1 }), x, 6.92, .5));
+    bake(g);
     g.position.copy(at(e.start + .14));
     scene.add(g);
     gates.push({ g, t: e.start + .14 });
@@ -170,16 +190,26 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
     const tall = 1 + .55 * Math.sin(z * .012 + 1);
     return Math.pow(Math.min(a - FLAT, 80), 1.12) * .4 * tall * (.75 + wave(u * .8, z) * .75);
   };
+  // Small bumps on top of the large shapes: a soft bank of snow along the ice, and gullies on the slopes
+  const fine = (u, z) => {
+    const a = Math.abs(u), iced = dateOf(z) < ICE - .12, h = height(u, z);
+    const bump = Math.sin(u * 1.1 + z * .7) * Math.sin(z * .9 - u * .4) * .5 + Math.sin(u * 2.3 - z * 1.7) * .25;
+    if (a < 3.6) return h;
+    if (a < 6.4) return iced ? .02 + .3 * Math.sin(Math.PI * clamp((a - 3.6) / 2.8, 0, 1)) * (1 + bump * .35) - (a > 6 ? .1 : 0) : -.05;
+    if (a < FLAT) return -.05 + (a > 11 ? bump * .1 * clamp((a - 11) / 5, 0, 1) : 0);
+    const k = clamp((a - FLAT) / 14, 0, 1), rid = 1 - Math.abs(Math.sin(z * .16 + Math.sin(u * .07) * 1.6 + u * .02));
+    return h + bump * .22 * k + (rid - .5) * 3.2 * k * clamp((a - FLAT) / 40, 0, 1);
+  };
   const valley = (u, z) => clamp((66 - Math.abs(u) + wave(u * 2, z) * 10) / 18, 0, 1); // the high slopes keep their snow
   {
-    const half = [3.4, 4.4, 5.4, 6.6, 10, 15, 20, 24, 29, 36, 45, 58, 76, 100, 140, 210, 330, 520], U = [...half.map(x => -x).reverse(), ...half];
-    const p = [], col = [], ix = [], z0 = 90, z1 = cz(TO) - 330, rows = Math.round((z0 - z1) / 3.4), a = new T.Color(), b = new T.Color();
+    const half = [3.4, 3.7, 4, 4.4, 4.9, 5.4, 6, 6.6, 7.5, 8.6, 10, 11.6, 13.4, 15, 16.8, 18.6, 20, 21.5, 23, 24.6, 26.4, 28.4, 30.6, 33, 35.6, 38.4, 41.5, 45, 49, 53.5, 58.5, 64, 70, 76, 84, 100, 140, 210, 330, 520], U = [...half.map(x => -x).reverse(), ...half];
+    const p = [], col = [], ix = [], z0 = 90, z1 = cz(TO) - 330, rows = Math.round((z0 - z1) / (LIGHT ? 2.2 : 1.5)), a = new T.Color(), b = new T.Color();
     for (let r = 0; r <= rows; r++) {
       const z = mix(z0, z1, r / rows);
       U.forEach((u, k) => {
-        const j = Math.abs(u) > FLAT ? (rnd() - .5) * 3 : 0;
-        a.set('#f3f8fb').lerp(ground(dateOf(z) + wave(u, z) * .03, b), valley(u, z)).multiplyScalar(wave(u * 3, z * 3) > .1 ? 1 : .965);
-        p.push(cx(dateOf(z)) + u + j, height(u, z), z + j);
+        const j = 0;
+        a.set('#f3f8fb').lerp(ground(dateOf(z) + wave(u, z) * .03, b), valley(u, z));
+        p.push(cx(dateOf(z)) + u, fine(u, z), z);
         col.push(a.r, a.g, a.b);
         if (r < rows && k < U.length - 1) { const i = r * U.length + k, n = i + U.length; ix.push(i, i + 1, n, i + 1, n + 1, n); }
       });
@@ -189,42 +219,72 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
     g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     g.setIndex(ix);
     g.computeVertexNormals();
-    const land = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: true }));
+    const land = new T.Mesh(g, soil(cz(ICE)));
     land.receiveShadow = true;
     scene.add(land);
   }
   const dummy = new T.Object3D();
   {
-    const n = 760, parts = [[new T.ConeGeometry(1.5, 2.6, 7), '#2f6158', 1.9], [new T.ConeGeometry(1.1, 2.2, 7), '#3c7468', 3.3], [new T.ConeGeometry(.75, 1.7, 7), '#ffffff', 4.5], [new T.CylinderGeometry(.22, .28, 1, 6), '#6a4f3d', .4]];
-    const all = parts.map(([g, c], i) => { const m = new T.InstancedMesh(g, std(i < 3 ? '#ffffff' : c, { flatShading: true }), n); m.castShadow = i < 3; m.frustumCulled = false; scene.add(m); return m; }), c = new T.Color();
-    for (let k = 0; k < n; k++) {
-      const z = 40 - rnd() * (-cz(TO) + 190), u = (rnd() < .5 ? 1 : -1) * (FLAT + 4 + Math.pow(rnd(), 1.6) * 44), s = .7 + rnd() * .9;
-      all.forEach((m, i) => {
-        dummy.position.set(cx(dateOf(z)) + u, height(u, z) + parts[i][2] * s - .2, z);
-        dummy.scale.setScalar(s);
-        dummy.rotation.set(0, k, 0);
-        dummy.updateMatrix();
-        m.setMatrixAt(k, dummy.matrix);
-      });
-      const t = dateOf(z), snow = winter(t) > .4, larch = k % 5 < 2 && autumn(t) > .3, bloom = k % 4 === 0 && spring(t) > .3;
-      [['#2f6158', '#c4822f', '#e693ad'], ['#3c7468', '#d9983a', '#f0a8be'], ['#4d8a72', '#e8ad4a', '#f8c3d2']].forEach(([plain, gold, pink], i) => all[i].setColorAt(k, c.set(snow && i === 2 ? '#ffffff' : larch ? gold : bloom ? pink : plain)));
+    const c = new T.Color(), spots = [[], [], []];
+    for (let k = 0; k < 1150; k++) {
+      const z = 40 - rnd() * (-cz(TO) + 190), u = (rnd() < .5 ? 1 : -1) * (FLAT + 3 + Math.pow(rnd(), 1.5) * 46), t = dateOf(z), broad = k % 4 === 0 && Math.abs(u) < 46;
+      spots[broad ? 2 : k % 2].push({ z, u, k, t, s: (broad ? .75 : .7) + rnd() * .85, broad });
     }
+    // In pieces along the valley, so only the trees in view are drawn
+    const leaves = foliage(), bark = std('#5b4433'), stem = new T.CylinderGeometry(.09, .2, 2.6, 8).translate(0, 1.2, 0);
+    const pieces = [...(LIGHT ? [conifer(3, 7, 8), conifer(8, 6, 7)] : [conifer(3, 9, 11), conifer(8, 7, 9)]), leafy(5)].flatMap((g, i) => {
+      const parts = {};
+      for (const x of spots[i]) (parts[Math.floor(x.z / 45)] ??= []).push(x);
+      return Object.values(parts).map(list => [g.clone(), list]);
+    });
+    pieces.forEach(([g, list]) => {
+      const snow = new Float32Array(list.length);
+      const o = new T.InstancedMesh(g, leaves, list.length), trunk = new T.InstancedMesh(stem, bark, list.length);
+      list.forEach(({ z, u, k, t, s, broad }, n) => {
+        dummy.position.set(cx(dateOf(z)) + u, fine(u, z) - .12, z);
+        dummy.scale.set(s * (.9 + (k % 7) * .03), s, s * (.9 + (k % 5) * .04));
+        dummy.rotation.set(Math.sin(k) * .035, k * 1.7, Math.cos(k * 1.3) * .035);
+        dummy.updateMatrix();
+        o.setMatrixAt(n, dummy.matrix);
+        trunk.setMatrixAt(n, dummy.matrix);
+        const larch = k % 5 < 2 && autumn(t) > .3;
+        c.set(broad ? (spring(t) > .3 ? '#f0a3bb' : autumn(t) > .3 ? ['#d98a2b', '#c9602a', '#e0b23c'][k % 3] : winter(t) > .4 ? '#8d8f86' : '#6f9c48') : larch ? '#cf9238' : ['#2f5f47', '#36694c', '#28543f'][k % 3]).multiplyScalar(.88 + (k * 13 % 10) * .026);
+        o.setColorAt(n, c);
+        snow[n] = Math.max(winter(t), clamp((Math.abs(u) - 44) / 14, 0, .8));
+      });
+      g.setAttribute('aSnow', new T.InstancedBufferAttribute(snow, 1));
+      for (const x of [o, trunk]) { x.castShadow = true; x.receiveShadow = true; x.computeBoundingSphere(); scene.add(x); }
+    });
   }
+  // ---------- Grass and flowers. One patch of blades moves along with you and takes the season of the ground it stands on.
+  const meadow = grass({ count: LIGHT ? 14000 : 34000, from: FROM, perYear: S, colour: ground, bare: winter, rnd });
+  scene.add(meadow.mesh);
+
+  // A device that cannot keep up gets a coarser picture first, then less grass, then no shadows.
+  const steps = [() => R.setPixelRatio(1), () => meadow.thin(), () => { sun.castShadow = false; }];
+  let slow = 0, frames = 0;
+  const tune = dt => {
+    if (!dt || !steps.length) return;
+    slow += dt;
+    if (++frames < 8 || slow < .5) return;
+    if (slow / frames > .03) steps.shift()();
+    slow = frames = 0;
+  };
 
   // ---------- Railway tracks. Rails lie only where an entry runs, so two tracks side by side mean two things at once.
   const END = TO + 5, rails = entries.filter(e => e.lane === 'work');
-  const sleepers = [], steel = std('#4b5666', { roughness: .35, metalness: .4 }), bed = std('#8d97a3');
+  const sleepers = [], steel = std('#aab4bf', { roughness: .25, metalness: .7 }), rust = std('#6b5548', { side: T.DoubleSide }), bed = gravel();
   const mainEnd = Math.max(...rails.filter(e => e.main).map(e => e.end ?? END));
   const lines = [[HAND - .05, mainEnd, mainU], ...rails.filter(e => !e.main).map(e => [e.start, e.end ?? END, trackU(e)])];
   for (const [a, b, u] of lines) {
-    strip(a, b, -1.25, 1.25, .02, bed, u);
-    for (const o of [-.62, .62]) strip(a, b, o - .06, o + .06, .2, steel, u);
+    strip(a, b, -1.7, 1.7, .1, bed, u);
+    for (const o of [-.62, .62]) { strip(a, b, o - .1, o + .1, .15, rust, u); strip(a, b, o - .045, o + .045, .24, steel, u); for (const q of [-.045, .045]) wall(a, b, o + q, .15, .24, rust, u); }
     for (let t = a; t < b; t += .95 / S) sleepers.push([t, u]);
     if (b < END) scene.add(put(group(box(2, .9, .3, '#d2232f', 0, .75, 0), box(.2, 1, .8, '#39465a', -.6, .5, -.4), box(.2, 1, .8, '#39465a', .6, .5, -.4)), cx(b) + u(b), 0, cz(b)));
   }
   {
-    const m = new T.InstancedMesh(new T.BoxGeometry(1.9, .12, .34), std('#6a4f3d'), sleepers.length);
-    sleepers.forEach(([t, u], i) => { dummy.position.copy(at(t, u(t), .08)); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); });
+    const tone = new T.Color(), m = new T.InstancedMesh(new RoundedBoxGeometry(1.9, .14, .36, 2, .04), std('#ffffff'), sleepers.length);
+    sleepers.forEach(([t, u], i) => { dummy.position.copy(at(t, u(t), .08)); dummy.scale.setScalar(1); dummy.rotation.set(0, Math.sin(i * 5) * .03, 0); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); m.setColorAt(i, tone.set('#6a4f3d').multiplyScalar(.8 + (i * 7 % 10) * .04)); });
     m.receiveShadow = true;
     m.frustumCulled = false;
     scene.add(m);
@@ -232,7 +292,11 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
 
   // ---------- Trains: engine first, wagons behind. The main train has an open car at the end for you.
   const paintOf = e => [e.colour ?? '#5aa3d6', readable('#0d1f3c', e.colour ?? '#5aa3d6')];
-  const wheels = () => [-1.3, 1.3].flatMap(z => [-.62, .62].map(x => { const w = mesh(new T.CylinderGeometry(.3, .3, .14, 14), '#2a3342', x, .3, z); w.rotation.z = Math.PI / 2; return w; }));
+  // Two bogies: wheels with a rim, the frame between them, springs and buffers
+  const wheels = () => [bake(group(...[-1.3, 1.3].flatMap(z => [
+    ...[-.62, .62].flatMap(x => [[.31, .1, '#39424f', 0], [.34, .035, '#8b96a2', -.05], [.1, .16, '#c3ccd4', 0]].map(([r, w, c, o]) => { const m = mesh(new T.CylinderGeometry(r, r, w, 22), c, x + Math.sign(x) * o, .31, z); m.rotation.z = Math.PI / 2; return m; })),
+    ...[-.8, .8].map(x => box(.08, .16, .9, '#2a3342', x, .42, z)), box(1.3, .1, .16, '#2a3342', 0, .32, z),
+  ]), ...[-2.12, 2.12].flatMap(z => [-.6, .6].map(x => { const m = mesh(new T.CylinderGeometry(.11, .11, .16, 14), '#59636f', x, .6, z); m.rotation.x = Math.PI / 2; return m; }))))];
   const wagon = ([c, ink], entry) => {
     const g = group(box(1.9, 1.75, 4.1, c, 0, 1.42, 0), box(1.7, .2, 3.9, '#e9eef2', 0, 2.38, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...wheels());
     const map = signTexture(740, 230, (k, w, h) => {
@@ -241,9 +305,26 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
       drawSign(k, w, h, entry, ink, .88);
     });
     for (const x of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(3.7, 1.15), std('#ffffff', { map })); m.position.set(x * .965, 1.5, 0); m.rotation.y = x * Math.PI / 2; g.add(m); }
-    return g;
+    // Posts along the walls, and a roof with ribs
+    for (const x of [-.96, .96]) for (const z of [-1.98, 1.98]) g.add(box(.08, 1.7, .12, c, x, 1.42, z));
+    for (let z = -1.7; z < 1.9; z += .42) g.add(box(1.74, .05, .07, '#cfd8df', 0, 2.5, z));
+    for (const x of [-.4, .4]) g.add(rod(.025, 1.3, x, 1.45, 2.1));
+    return bake(g);
   };
-  const engine = (c, white = '#ffffff') => group(box(1.9, 1.9, 3.4, c, 0, 1.5, .3), box(1.84, 1.1, .9, c, 0, 1.1, -1.8), box(1.7, .75, .1, '#1b2a40', 0, 1.95, -1.42), box(1.94, .6, 1.9, '#1b2a40', 0, 1.9, .4), box(1.95, .16, 4, white, 0, 1.12, .1), box(1.6, .2, 3, '#e9eef2', 0, 2.52, .3), box(1.6, .25, 4, '#39465a', 0, .48, 0), ...wheels(), box(.06, .7, .06, '#39465a', 0, 2.95, .4), box(1.3, .06, .1, '#39465a', 0, 3.3, .4));
+  const rod = (r, h, x, y, z) => mesh(new T.CylinderGeometry(r, r, h, 8), '#c3ccd4', x, y, z);
+  const pane = std('#22364f', { roughness: .08, metalness: .3, envMapIntensity: 3 }), lamp = std('#fff6d8', { emissive: '#ffe9a8', emissiveIntensity: 1.2 });
+  const engine = (c, white = '#ffffff') => {
+    const g = group(box(1.9, 1.9, 3.4, c, 0, 1.5, .3), box(1.84, 1.1, .9, c, 0, 1.1, -1.8), box(1.6, .7, .1, pane, 0, 1.97, -1.41), box(1.95, .16, 4, white, 0, 1.12, .1), box(1.6, .2, 3, '#e9eef2', 0, 2.52, .3), box(1.6, .25, 4, '#39465a', 0, .48, 0), ...wheels());
+    for (const z of [-.75, .05, .85]) for (const x of [-.95, .95]) g.add(box(.06, .62, .66, '#e9eef2', x, 1.92, z), box(.09, .5, .54, pane, x, 1.92, z));
+    for (const x of [-.98, .98]) g.add(box(.04, 1.35, .6, c, x, 1.45, 1.6), rod(.025, 1.1, x, 1.4, 1.2));
+    for (const x of [-.62, .62]) g.add(put(group(mesh(new T.SphereGeometry(.13, 14, 10), lamp)), x, 1.2, -2.24));
+    for (let i = 0; i < 4; i++) g.add(box(.8, .04, .05, '#39465a', 0, .85 + i * .12, -2.26));
+    for (const z of [-.5, 1.2]) g.add(box(.9, .16, .7, '#c3ccd4', 0, 2.68, z));
+    // The current collector on the roof
+    for (const x of [-.4, .4]) for (const [z, tilt] of [[.2, -.7], [.52, .7]]) { const p = rod(.025, .5, x, z === .2 ? 2.85 : 3.18, .38); p.rotation.x = tilt; g.add(p); }
+    g.add(box(1.3, .05, .1, '#39465a', 0, 3.38, .55));
+    return bake(g);
+  };
   const LEN = 4.45 / S;
   const place = (o, t, u) => {
     const a = at(t + .04, u(t + .04)), b = at(t - .04, u(t - .04));
@@ -259,17 +340,19 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   const mainWagons = rails.filter(e => e.main).map(e => ({ e, car: group(container(e), box(1.7, .22, 4.2, '#39465a', 0, .5, 0), ...wheels()) }));
   const enginePaint = kit(mainWagons[0].e.colour ?? '#1e5a96', {}), mainEngine = engine(enginePaint);
   const deck = group(box(1.9, .18, 4, '#b98a56', 0, .68, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...[-1.9, -.95, 0, .95, 1.9].flatMap(z => [-.9, .9].map(x => box(.07, .85, .07, '#d2232f', x, 1.18, z))), box(.09, .09, 3.9, '#d2232f', -.9, 1.6, 0), box(.09, .09, 3.9, '#d2232f', .9, 1.6, 0), ...wheels());
+  bake(deck);
   scene.add(mainEngine, deck, ...mainWagons.map(w => w.car));
 
   // ---------- School: a path of books. Each stack grows as you reach it, so the climb is the learning.
   const BOOK = .42, GAP = 2.3 / S, TOP = 7, COVERS = ['#7b3f8c', '#d2232f', '#1e5a96', '#f2b51b', '#17804a', '#e07b2c'];
-  const { covers, pages } = bookGeometry(2.7, BOOK, 2.1), paper = std('#fbf6ea'), hue = new T.Color();
+  const { covers, pages, label } = bookGeometry(2.7, BOOK, 2.1), hue = new T.Color();
+  const paper = std('#ffffff', { map: signTexture(64, 64, (c, w, h) => { c.fillStyle = '#fbf6ea'; c.fillRect(0, 0, w, h); for (let y = 2; y < h; y += 5) { c.fillStyle = y % 2 ? '#d9cfb8' : '#e8dfcb'; c.fillRect(0, y, w, 1.6); } }) }), gilt = std('#f0dca4', { roughness: .45 });
   const paths = entries.filter(e => e.lane === 'school').map(e => {
     const n = Math.max(3, Math.floor((e.end - e.start) / GAP)), books = [];
     for (let i = 0; i < n; i++) for (let j = 0, h = 1 + Math.round((TOP - 1) * i / (n - 1)); j < h; j++) books.push({ i, j, h, t: e.start + (i + .5) * (e.end - e.start) / n, turn: (rnd() - .5) * .22, off: (rnd() - .5) * .22 });
-    const meshes = [new T.InstancedMesh(covers, std('#ffffff'), books.length), new T.InstancedMesh(pages, paper, books.length)];
+    const meshes = [new T.InstancedMesh(covers, std('#ffffff', { roughness: .6 }), books.length), new T.InstancedMesh(pages, paper, books.length), new T.InstancedMesh(label, gilt, books.length)];
     books.forEach((b, k) => meshes[0].setColorAt(k, hue.set(COVERS[(b.i * 7 + b.j * 3) % COVERS.length])));
-    meshes.forEach(m => { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); });
+    meshes.forEach((m, i) => { m.castShadow = i < 2; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); });
     return { e, n, books, meshes, at: null };
   });
   const riseOf = (b, t) => clamp(b.j === 0 ? 1 : (t + .16 - b.t) / .16 * b.h - b.j, 0, 1);
@@ -308,12 +391,18 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
 
   // ---------- Details of the time
   const details = entries.flatMap(e => e.details.filter(d => DETAIL[d.kind]).map(d => {
-    const { object, update } = DETAIL[d.kind]();
+    const { object, update, road } = DETAIL[d.kind]({ labels });
     object.position.add(at(d.t));
     scene.add(object);
+    if (road) { road.updateWorldMatrix(true, false); meadow.clear(road.matrixWorld); }
     return { object, update, range: d.kind === 'planes' ? 60 : 190 };
   }));
   const maskFrom = Math.min(Infinity, ...entries.flatMap(e => e.details.filter(d => d.kind === 'masks').map(d => d.t)));
+
+  // ---------- The story of AI: one thread from the first "Story" line in the Markdown to the last
+  const chapters = entries.flatMap(e => e.story).sort((a, b) => a.t - b.t);
+  const story = chapters.length > 1 ? aiStory(chapters, { at, until: TO + 1.2, side: LIGHT ? 4.5 : 5.8 }) : null;
+  if (story) scene.add(story.object);
 
   // ---------- Buildings beside each start
   const animated = entries.filter(e => e.scenery !== 'none').map(e => {
@@ -327,11 +416,11 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
   const sky = new T.Mesh(new T.SphereGeometry(700, 32, 20), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() } },
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'uniform vec3 a,b;varying vec3 p;void main(){float k=smoothstep(-.02,.5,p.y);gl_FragColor=vec4(mix(b,a,k),1.);\n#include <colorspace_fragment>\n}',
+    fragmentShader: `uniform vec3 a,b;varying vec3 p;${NOISE}void main(){float k=smoothstep(-.02,.5,p.y);vec3 c=mix(b,a,k);vec2 q=p.xz/(p.y+.16);float f=fbm(vec3(q*1.15,2.))+.35*fbm(vec3(q*3.6,5.));float w=smoothstep(.56,.86,f)*smoothstep(.0,.12,p.y);c=mix(c,mix(vec3(1.),b,.25)*(.93+.12*smoothstep(.6,1.,f)),w*.8);gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`,
   }));
   sky.renderOrder = -1;
   scene.add(sky);
-  const flakes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#ffffff', size: .19, transparent: true, depthWrite: false }));
+  const flakes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#ffffff', size: .16, map: signTexture(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, '#fff'); g.addColorStop(.5, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false }));
   flakes.geometry.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 700 }, () => [rnd() * 60 - 30, rnd() * 26, rnd() * 60 - 40]).flat(), 3));
   flakes.frustumCulled = false;
   scene.add(flakes);
@@ -464,6 +553,7 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
         if (x.object.visible) x.update(time, smooth((t - x.t + .03) / .1));
       }
       for (const { object, update, range } of details) { object.visible = Math.abs(object.position.z - cz(t)) < range; if (object.visible) update?.(time); }
+      story?.update(t, time);
       for (const { g, update } of animated) { g.visible = Math.abs(g.position.z - cz(t)) < 190; if (g.visible) update?.(time); }
 
       // Camera: starts high over the whole valley, then settles behind you
@@ -497,6 +587,8 @@ export async function createScene(host, { entries, leagues, total, labels, FROM,
         for (let n = 1; n < g.array.length; n += 3) { g.array[n] -= dt * (1.4 + (n % 7) * .2); if (g.array[n] < 0) g.array[n] += 26; }
         g.needsUpdate = true;
       }
+      meadow.follow(cz(t) + back);
+      tune(dt);
       R.render(scene, cam);
       // On a narrow screen a tag would cover the scoreboard.
       return intro < .7 || (W / H < 1.2 && t > ICE - .45 && scoreboard.visible) ? [] : tags.map(({ entry, at: p }) => { p.project(cam); return { entry, x: (p.x + 1) / 2, y: (1 - p.y) / 2 }; });

@@ -47,5 +47,6 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Game: game
 - Games by league: Games by league, playoffs included
 - Total: In total
+- Tunnel: San Gottardo
 - Milestone: Milestone
 - Months: January February March April May June July August September October November December

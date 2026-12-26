@@ -40,7 +40,8 @@ One or two sentences about the role.
 - **Colours** (hockey only) are the two jersey colours.
 - **Scenery** (school and work) is `none`, `school`, `campus`, `factory`, `containers`, `team` or `towers`.
 - **Number** (hockey only) is the jersey number on your back.
-- **Detail** puts something from that time into the scene, as `2018-11, planes`. An entry can have several. Use `planes`, `mountains`, `full terrace`, `empty stands`, `masks`, `tower PC`, `laptop` or `home office`.
+- **Detail** puts something from that time into the scene, as `2018-11, planes`. An entry can have several. Use `planes`, `mountains`, `gotthard tunnel`, `full terrace`, `empty stands`, `masks`, `tower PC`, `laptop` or `home office`.
+- **Story** is a line in the story of AI beside the work track, as `2022-11, ChatGPT is released`. The network starts at the first one and grows until the last one, which stands on the shield.
 - **Carries** (school only) is what the student wears: `backpack` or `shoulder bag`.
 - **To confirm** marks a fact that still needs a check. Visitors see a "to confirm" tag until you delete the line.
 

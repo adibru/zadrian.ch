@@ -54,6 +54,7 @@ First professional contract.
 - Logo: hc-ambri-piotta
 - Number: 97
 - Detail: 2009-12, mountains
+- Detail: 2010-01, gotthard tunnel
 - Milestone: 2010-04, Two games for the Swiss national team, with one assist
 - Trophy: flags
 - Games: National League, 91 games, 10 goals, 22 assists
@@ -225,6 +226,7 @@ Integrated an acquired company into the department and led a full website redesi
 - Sign: PUZZLE ITC
 - Logo: puzzle
 - Detail: 2020-10, home office
+- Story: 2022-11, ChatGPT is released
 - Colour: #1e5a96
 - Scenery: containers
 
@@ -252,5 +254,6 @@ Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led 
 - Logo: cisco
 - Colour: #0b7fab
 - Scenery: towers
+- Story: 2026-12, Cisco AI Defense
 
-Current role.
+Current role in the security business group, where AI Defense is a big focus.
