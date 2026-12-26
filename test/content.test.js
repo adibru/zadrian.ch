@@ -20,9 +20,9 @@ test('the ice ends before the main track moves to work', () => {
   assert.equal(laneState(cv.entries, 'hockey', 2021).state, 'Finished');
 });
 
-test('entries on the same lane row never overlap', () => {
+test('entries on the same track never overlap', () => {
   for (const a of cv.entries) for (const b of cv.entries)
-    if (a !== b && a.lane === b.lane && a.row === b.row && a.start <= b.start)
+    if (a !== b && a.lane === b.lane && a.start <= b.start)
       assert.ok(a.end !== null && a.end <= b.start + 1e-6, `${a.title} and ${b.title}`);
 });
 
@@ -48,18 +48,27 @@ test('date text comes from Dates unless Shown as is set', () => {
 
 test('milestones and stops are read and checked', () => {
   assert.equal(cv.entries.filter(e => e.milestone).length, 3);
-  assert.equal(cv.entries.find(e => e.title === 'EHC Kloten').stop.sign, 'WINTERTHUR');
+  assert.equal(cv.entries.flatMap(e => e.stops.map(x => x.sign)).join(), 'BÜLACH,WINTERTHUR,WINTERTHUR');
   assert.throws(() => parseCv(entry('- Milestone: 2020-05, Done\n')), /Trophy/);
   assert.throws(() => parseCv(entry('- Milestone: 2021-05, Done\n- Trophy: cap\n')), /outside/);
 });
 
 test('every logo named in the Markdown has a file', () => {
   const files = readdirSync(new URL('../content/logos/', import.meta.url)).map(f => f.replace(/\.\w+$/, ''));
-  for (const e of cv.entries) if (e.logo) assert.ok(files.includes(e.logo), e.logo);
+  for (const e of cv.entries) for (const name of [e.logo, ...e.stops.map(x => x.logo)]) if (name) assert.ok(files.includes(name), name);
 });
 
 test('points and career totals are added up from the clubs', () => {
   assert.equal(cv.entries.find(e => e.title === 'HC Thurgau').stats.text, '114 games, 29 goals, 59 assists, 88 points');
   assert.equal(labels['Handover text'], '13 seasons, 457 league games and 246 points. In May 2020, Puzzle ITC takes over.');
   assert.throws(() => parseCv(entry('- Stats: lots\n')), /write "Stats"/);
+});
+
+test('jersey numbers and details of the time are read and checked', () => {
+  const club = extra => parseCv(entry(extra)).entries[0];
+  assert.deepEqual(club('- Detail: 2020-05, masks\n- Detail: 2020-06, laptop\n').details.map(d => d.kind), ['masks', 'laptop']);
+  assert.throws(() => club('- Detail: 2020-05, dragons\n'), /planes/);
+  assert.throws(() => club('- Detail: 2021-05, masks\n'), /outside "Dates"/);
+  assert.throws(() => club('- Number: 197\n'), /jersey number/);
+  assert.equal(cv.entries.find(e => e.title === 'EHC Kloten').number, '79');
 });

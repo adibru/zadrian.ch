@@ -21,14 +21,14 @@ export function signTexture(w, h, draw) {
   return t;
 }
 
-export function player(a, b, { coat = false } = {}) {
+export function player(a, b, { coat = false, hair = '#3a3f4a' } = {}) {
   const A = kit(a, {}), B = kit(b, {});
   const leg = x => put(group(box(.3, .62, .34, '#20283a', 0, -.31, 0), box(.34, .2, .5, '#14181f', 0, -.68, .06), ...(coat ? [] : [box(.06, .1, .62, '#dfe8ee', 0, -.83, .06)])), x, .92, 0);
   const L = leg(-.22), r = leg(.22), body = rod(.42, .52, .95, 8, A, 0, 1.38, 0), band = rod(.505, .525, .18, 8, B, 0, 1.08, 0);
   body.scale.z = .72;
   band.scale.z = .73;
   const arm = x => { const m = put(group(rod(.15, .13, .62, 7, A, 0, -.28, 0), mesh(new T.SphereGeometry(.17, 8, 6), B, 0, -.62, 0)), x, 1.76, 0); m.rotation.set(-.7, 0, x * .5); return m; };
-  const up = group(body, band, arm(-.48), arm(.48), mesh(new T.SphereGeometry(.27, 12, 10), '#e9b996', 0, 2.1, .02), mesh(new T.SphereGeometry(.31, 12, 8, 0, 6.3, 0, 1.7), coat ? '#3a3f4a' : B, 0, 2.14, -.02));
+  const up = group(body, band, arm(-.48), arm(.48), mesh(new T.SphereGeometry(.27, 12, 10), '#e9b996', 0, 2.1, .02), mesh(new T.SphereGeometry(.31, 12, 8, 0, 6.3, 0, 1.7), coat ? hair : B, 0, 2.14, -.02));
   if (!coat) { const s = put(group(box(.07, 1.9, .07, '#c79a5b'), box(.08, .2, .6, '#c79a5b', 0, -.95, .26)), .18, .98, .72); s.rotation.x = -.5; up.add(s); }
   const g = group(up, L, r);
   g.userData = { L, r, up, A, B };
@@ -54,10 +54,42 @@ export function container(entry, colour = entry.colour ?? '#1e5a96') {
   return g;
 }
 
-function drawSign(c, w, h, entry, ink, size = .84) {
+// A logo in one colour, for painting on coloured walls.
+const tinted = (image, w, h, ink) => {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  g.drawImage(image, 0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = ink;
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
+};
+
+// The front of a club gate or shelter: the club's logo on white, and its name beside it.
+export function drawBanner(c, w, h, { image, sign }, ground, ink) {
+  c.fillStyle = ground;
+  c.fillRect(0, 0, w, h);
+  const pad = h * .08, k = image ? Math.min(w * .42 / image.naturalWidth, (h - pad * 4) / image.naturalHeight) : 0;
+  const a = image ? image.naturalWidth * k : 0, b = image ? image.naturalHeight * k : 0, badge = image ? a + pad * 2 : 0, gap = image ? pad * 2.5 : 0;
+  let f = h * .66;
+  do { f -= 4; c.font = `800 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; } while (c.measureText(sign).width + badge + gap > w - pad * 4);
+  const x = (w - c.measureText(sign).width - badge - gap) / 2;
+  if (image) {
+    c.fillStyle = '#ffffff';
+    c.fillRect(x, pad, badge, h - pad * 2);
+    c.drawImage(image, x + pad, (h - b) / 2, a, b);
+  }
+  c.fillStyle = ink;
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  c.fillText(sign, x + badge + gap, h * .54);
+}
+
+export function drawSign(c, w, h, entry, ink, size = .84) {
   if (entry.image) {
     const { naturalWidth: a, naturalHeight: b } = entry.image, k = Math.min(w * size / a, h * size / b);
-    c.drawImage(entry.image, (w - a * k) / 2, (h - b * k) / 2, a * k, b * k);
+    c.drawImage(tinted(entry.image, a * k, b * k, ink), (w - a * k) / 2, (h - b * k) / 2, a * k, b * k);
     return;
   }
   let f = h * size;
@@ -100,7 +132,6 @@ export function trophy(kind) {
 const BUILD = {
   school: g => { g.add(windows(house(7, 4.6, 4, '#e7d3a8', '#a2432f'), 6, 4.2, 2.03, 4, 2)); },
   campus: g => { g.add(windows(group(box(8, 5.4, 4, '#4f86b4', 0, 2.7, 0), box(8.4, .3, 4.4, '#e8eef2', 0, 5.5, 0)), 7.6, 5.2, 2.03, 6, 3, '#cfeafa')); },
-  workshop: g => { g.add(windows(house(5.4, 3.6, 4, '#c98d6a', '#5b4236'), 4.6, 3.4, 2.03, 3, 1, '#ffe3a1')); },
   factory: g => {
     const b = group(box(8, 3.4, 4.4, '#9fb0c0', 0, 1.7, 0), rod(.4, .5, 3.4, 10, '#7d8d9c', 3.4, 5, -1));
     for (let i = 0; i < 3; i++) { const r = mesh(new T.CylinderGeometry(1.35, 1.35, 4.4, 3), '#5f7488', -2.65 + i * 2.65, 3.9, 0); r.rotation.x = Math.PI / 2; b.add(r); }
@@ -130,4 +161,101 @@ export function buildScenery(g, entry, side) {
   g.rotation.y = -side * .3;
   g.add(board);
   return BUILD[entry.scenery](g, entry);
+}
+
+// ---------- Details of the time: one object each, named in the Markdown as "Detail"
+const crowd = (rows, cols, colours) => {
+  const n = rows * cols, body = new T.InstancedMesh(new T.CylinderGeometry(.24, .32, .95, 6), kit('#ffffff', {}), n), head = new T.InstancedMesh(new T.SphereGeometry(.22, 8, 6), kit('#e9b996', {}), n), o = new T.Object3D(), c = new T.Color();
+  for (let i = 0; i < n; i++) body.setColorAt(i, c.set(colours[(i * 7 + Math.floor(i / cols) * 3) % colours.length]));
+  body.frustumCulled = head.frustumCulled = false;
+  return { objects: [body, head], update(t) {
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i / cols), k = i % cols, y = r * .62 + .62 + Math.max(0, Math.sin(t * 3 - k * .35 + (i % 3) * .2)) * .32;
+      o.position.set(r * .85 + .4, y + .47, (k - (cols - 1) / 2) * .74 + (r % 2) * .3);
+      o.updateMatrix();
+      body.setMatrixAt(i, o.matrix);
+      o.position.y = y + 1.12;
+      o.updateMatrix();
+      head.setMatrixAt(i, o.matrix);
+    }
+    body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = true;
+  } };
+};
+const stand = (rows, length) => group(...Array.from({ length: rows }, (_, r) => box(.85, .62 * (r + 1), length, r % 2 ? '#b9c4ce' : '#cbd4dc', r * .85 + .4, .31 * (r + 1), 0)));
+
+function plane() {
+  const wing = box(1.5, .1, 8.6, '#e4ebf0', -.2, -.1, 0), tail = box(1, 1.6, .12, '#d2232f', -3.6, .95, 0), g = group(rod(.5, .5, 7, 14, '#ffffff'), mesh(new T.ConeGeometry(.5, 1.2, 14), '#ffffff', 0, 4.1, 0), mesh(new T.ConeGeometry(.5, 1.6, 14), '#ffffff', 0, -4.3, 0));
+  g.children[2].rotation.x = Math.PI;
+  g.rotation.z = -Math.PI / 2;
+  return group(g, wing, tail, box(.8, .08, 3, '#e4ebf0', -3.8, .2, 0), rod(.26, .26, 1, 10, '#8d99a6', 0, -.45, 2), rod(.26, .26, 1, 10, '#8d99a6', 0, -.45, -2));
+}
+
+export const DETAIL = {
+  planes() {
+    const a = plane(), b = plane();
+    return { object: group(a, b), update(t) {
+      [a, b].forEach((p, i) => { const k = (t * .045 + .3 + i * .5) % 1; p.position.set(-70 + 140 * k, 9 + k * 17, -34 - i * 16); p.rotation.z = .16; });
+    } };
+  },
+  mountains() {
+    const peak = (x, z, h) => { const w = h * .62, y = -2; return group(mesh(new T.ConeGeometry(w, h, 6), '#75869a', x, y + h / 2, z), mesh(new T.ConeGeometry(w * .7, h * .7, 6), '#ffffff', x, y + h * .655, z)); };
+    return { object: group(peak(-46, -6, 46), peak(-64, -40, 62), peak(-42, -62, 40), peak(47, -14, 50), peak(66, -48, 64), peak(43, -70, 42)) };
+  },
+  'full terrace'() {
+    const sides = [-1, 1].map(s => { const c = crowd(8, 20, ['#d2232f', '#f0b81c', '#1a1a1a', '#d2232f', '#f3f3f3']); const g = group(stand(8, 15.4), ...c.objects); g.position.x = s * 7.6; g.rotation.y = s < 0 ? Math.PI : 0; return { g, c }; });
+    return { object: group(...sides.map(s => s.g)), update: t => sides.forEach(s => s.c.update(t)) };
+  },
+  'empty stands'() {
+    const g = stand(5, 7);
+    for (let r = 0; r < 5; r++) for (let k = 0; k < 8; k++) g.add(box(.42, .08, .56, '#d2232f', r * .85 + .3, .62 * (r + 1) + .22, (k - 3.5) * .84), box(.08, .44, .56, '#d2232f', r * .85 + .52, .62 * (r + 1) + .42, (k - 3.5) * .84));
+    g.position.set(5.7, 0, -1);
+    return { object: group(g) };
+  },
+  'tower PC'() {
+    const beige = '#d9cfb8', g = group(box(3.4, .16, 1.7, '#b98a56', 0, 1.3, 0), box(.16, 1.3, 1.5, '#6d7787', -1.5, .65, 0), box(.16, 1.3, 1.5, '#6d7787', 1.5, .65, 0), box(1.5, 1.25, 1.2, beige, -.35, 2.1, -.1), box(1.2, .92, .06, kit('#2f7fa8', { emissive: '#2f7fa8', emissiveIntensity: .6 }), -.35, 2.13, .52), box(.62, 1.6, 1.3, beige, 1.05, 2.18, -.05), box(.44, .08, .05, '#6b6452', 1.05, 2.72, .62), box(.44, .08, .05, '#6b6452', 1.05, 2.5, .62), box(1.2, .07, .4, beige, -.35, 1.42, .66));
+    g.scale.setScalar(1.35);
+    return { object: put(group(g), -11.2, 0, 0, .3) };
+  },
+  laptop() {
+    const lid = box(2.6, 1.7, .08, '#aab4be', 0, .85, 0), code = signTexture(320, 200, (c, w, h) => { c.fillStyle = '#12203a'; c.fillRect(0, 0, w, h); ['#6fd3a8', '#f2b51b', '#8fc4ef', '#e693ad'].forEach((x, i) => { for (let r = i; r < 10; r += 4) { c.fillStyle = x; c.fillRect(18 + (r % 3) * 20, 14 + r * 18, 90 + (r * 47) % 130, 9); } }); });
+    const screen = new T.Mesh(new T.PlaneGeometry(2.4, 1.5), new T.MeshBasicMaterial({ map: code }));
+    screen.position.set(0, .85, .05);
+    const top = put(group(lid, screen), 0, 1.5, -.75);
+    top.rotation.x = -.22;
+    return { object: put(group(box(3.4, .16, 2.4, '#b98a56', 0, 1.35, 0), box(.16, 1.3, 2, '#6d7787', -1.5, .65, 0), box(.16, 1.3, 2, '#6d7787', 1.5, .65, 0), box(2.6, .1, 1.6, '#c3ccd4', 0, 1.48, .05), box(2.2, .03, .8, '#39465a', 0, 1.54, -.15), top), -11, 0, 0, .3) };
+  },
+  'home office'() {
+    const call = signTexture(480, 300, (c, w, h) => {
+      c.fillStyle = '#12203a';
+      c.fillRect(0, 0, w, h);
+      ['#3b7bbe', '#69b978', '#f2b51b', '#e693ad', '#46bcc0', '#c4822f'].forEach((x, i) => {
+        const a = 10 + (i % 3) * 156, b = 10 + Math.floor(i / 3) * 143;
+        c.fillStyle = x; c.fillRect(a, b, 148, 135);
+        c.fillStyle = '#1b2d53'; c.beginPath(); c.ellipse(a + 74, b + 135, 50, 46, 0, Math.PI, 0); c.fill();
+        c.fillStyle = ['#e9b996', '#c98f67', '#f0c8a8'][i % 3]; c.beginPath(); c.arc(a + 74, b + 62, 27, 0, 7); c.fill();
+        c.fillStyle = ['#3a2a1c', '#a07c48', '#1a1a1a'][i % 3]; c.beginPath(); c.arc(a + 74, b + 56, 28, Math.PI, 0); c.fill();
+      });
+    });
+    const screen = new T.Mesh(new T.PlaneGeometry(3.3, 2.06), new T.MeshBasicMaterial({ map: call }));
+    screen.position.set(0, 3.1, -1.12);
+    const you = player('#1e5a96', '#e9eef2', { coat: true, hair: '#a07c48' });
+    you.position.set(0, .15, .75);
+    you.rotation.y = Math.PI;
+    you.userData.L.rotation.x = you.userData.r.rotation.x = -1.4;
+    const plant = group(rod(.26, .2, .5, 10, '#c46a3f', 0, .25, 0), mesh(new T.IcosahedronGeometry(.55, 0), '#4d8a52', 0, .95, 0));
+    return { object: put(group(box(6.4, .16, 5, '#c79a5b', 0, .08, 0), box(6.4, 4.6, .16, '#f2ede2', 0, 2.3, -2.4), box(.16, 4.6, 5, '#e4dccb', 3.12, 2.3, 0), box(4.2, .14, 1.5, '#8a6a4a', 0, 1.65, -.9), box(.14, 1.6, 1.3, '#6d7787', -1.9, .85, -.9), box(.14, 1.6, 1.3, '#6d7787', 1.9, .85, -.9), box(3.5, 2.26, .1, '#20283a', 0, 3.1, -1.2), box(.3, .4, .3, '#20283a', 0, 1.85, -1.2), screen, box(.9, .14, .9, '#39465a', 0, .95, .8), rod(.08, .08, .8, 8, '#39465a', 0, .5, .8), put(plant, -2.5, .16, -1.6), you), 8.6, 0, 0, -.32), update(t) { you.userData.up.rotation.y = Math.sin(t * .9) * .15; } };
+  },
+};
+
+// A jersey number for the back of a player.
+export function backNumber() {
+  const maps = {}, m = new T.Mesh(new T.PlaneGeometry(.62, .56), new T.MeshStandardMaterial({ transparent: true, roughness: .8 }));
+  m.position.set(0, 1.45, -.385);
+  m.rotation.y = Math.PI;
+  return { mesh: m, set(number, ink) {
+    m.visible = number !== null;
+    if (number === null) return;
+    const map = maps[number + ink] ??= signTexture(160, 144, (c, w, h) => { c.font = `800 ${h * .98}px "Saira Condensed","Arial Narrow",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = ink; c.fillText(number, w / 2, h * .54); });
+    if (m.material.map !== map) { m.material.map = map; m.material.needsUpdate = true; }
+  } };
 }

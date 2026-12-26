@@ -35,11 +35,13 @@ One or two sentences about the role.
 - **Logo** shows a file from [`content/logos`](content/logos) in place of the sign. Write the file name without its ending.
 - **Colour** (school and work) paints the train, the containers and the sign.
 - **Milestone** marks something you reached, as `2023-07, What was reached`. It needs a **Trophy**: `flags`, `diplomas` or `cap`.
-- **Stop** (hockey only) marks a loan within a club's years, as `2019-11, SIGN, What happened`.
+- **Stop** (hockey only) marks a loan within a club's years, as `2019-11 to 2020-04, SIGN, What happened`. A club can have several. **Stop logo**, **Stop colours** and **Stop number** below it belong to that stop.
 - **Stats** (hockey only) holds regular season games, goals and assists. Points and the career totals are added up from it.
 - **Colours** (hockey only) are the two jersey colours.
-- **Scenery** (school and work) is `none`, `school`, `campus`, `workshop`, `factory`, `containers`, `team` or `towers`.
-- **Lane** (work only) is `2` for a job that ran beside another one.
+- **Scenery** (school and work) is `none`, `school`, `campus`, `factory`, `containers`, `team` or `towers`.
+- **Number** (hockey only) is the jersey number on your back.
+- **Detail** puts something from that time into the scene, as `2018-11, planes`. An entry can have several. Use `planes`, `mountains`, `full terrace`, `empty stands`, `masks`, `tower PC`, `laptop` or `home office`.
+- **Carries** (school only) is what the student wears: `backpack` or `shoulder bag`.
 - **To confirm** marks a fact that still needs a check. Visitors see a "to confirm" tag until you delete the line.
 
 The build stops and names the line if something in the Markdown is wrong.

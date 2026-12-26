@@ -11,6 +11,15 @@ Thirteen seasons of professional ice hockey, with school and work running alongs
 - Shown as: Until 2007
 - Main track: yes
 - Sign: JUNIORS
+- Logo: kloten-flyers
+- Number: 7
+- Detail: 2004-10, planes
+- Stop: 2005-09 to 2006-04, BÜLACH, On loan at EHC Bülach in the third league: 7 games, 6 points
+- Stop logo: ehc-buelach
+- Stop colours: #ffffff #005ba1
+- Stop: 2006-09 to 2007-04, WINTERTHUR, On loan at EHC Winterthur in the third league: 17 games, 23 points
+- Stop logo: ehc-winterthur
+- Stop colours: #c8202f #ffffff
 - Colours: #24509c #ffffff
 
 Junior league champion in 2005/06, and its top goal scorer with 31 goals. First National League A games in 2006/07.
@@ -22,6 +31,8 @@ Junior league champion in 2005/06, and its top goal scorer with 31 goals. First 
 - Shown as: 2007 to 2009
 - Main track: yes
 - Sign: AJOIE
+- Logo: hc-ajoie
+- Number: 97
 - Stats: 90 games, 26 goals, 40 assists
 - Colours: #f2c21b #1a1a1a
 
@@ -34,6 +45,9 @@ First professional contract.
 - Shown as: 2009 to 2011
 - Main track: yes
 - Sign: AMBRÌ
+- Logo: hc-ambri-piotta
+- Number: 97
+- Detail: 2009-12, mountains
 - Milestone: 2010-04, Two games for the Swiss national team, with one assist
 - Trophy: flags
 - Stats: 91 games, 10 goals, 22 assists
@@ -48,6 +62,8 @@ Step up to the top Swiss league.
 - Shown as: 2011
 - Main track: yes
 - Sign: GENÈVE
+- Logo: geneve-servette-hc
+- Number: 97
 - Colours: #7c1f35 #e9d9b0
 
 Under contract until the transfer to Bern in November 2011, without a league game.
@@ -59,6 +75,9 @@ Under contract until the transfer to Bern in November 2011, without a league gam
 - Shown as: 2011 to 2012
 - Main track: yes
 - Sign: BERN
+- Logo: sc-bern
+- Number: 97
+- Detail: 2012-01, full terrace
 - Stats: 22 games, 1 goal, 2 assists
 - Colours: #f0b81c #a81e24
 
@@ -71,6 +90,8 @@ Swiss vice-champion, after a final that went to game seven.
 - Shown as: 2012 to 2013
 - Main track: yes
 - Sign: LANGNAU
+- Logo: scl-tigers
+- Number: 97
 - Stats: 26 games, 1 goal, 3 assists
 - Colours: #d8262e #f6c915
 
@@ -83,6 +104,8 @@ One season in Langnau.
 - Shown as: 2013 to 2015
 - Main track: yes
 - Sign: OLTEN
+- Logo: ehc-olten
+- Number: 97
 - Stats: 77 games, 16 goals, 25 assists
 - Colours: #17804a #ffffff
 
@@ -95,6 +118,8 @@ Two seasons in Olten.
 - Shown as: 2015 to 2018
 - Main track: yes
 - Sign: THURGAU
+- Logo: hc-thurgau
+- Number: 79
 - Stats: 114 games, 29 goals, 59 assists
 - Colours: #f4c81f #157a43
 
@@ -107,11 +132,18 @@ The most productive years, with 40 points in the 2016/17 season.
 - Shown as: 2018 to 2020
 - Main track: yes
 - Sign: KLOTEN
-- Stop: 2019-11, WINTERTHUR, On loan at EHC Winterthur
+- Logo: ehc-kloten
+- Number: 79
+- Detail: 2018-11, planes
+- Detail: 2020-03, empty stands
+- Detail: 2020-03, masks
+- Stop: 2019-11 to 2020-04, WINTERTHUR, On loan at EHC Winterthur: 14 games, 9 points
+- Stop logo: ehc-winterthur
+- Stop colours: #c8202f #ffffff
 - Stats: 37 games, 5 goals, 7 assists
 - Colours: #24509c #d2232f
 
-Return to the club of the junior years. Includes 14 games on loan in Winterthur. Retired in May 2020.
+Return to the club of the junior years. The figures include the loan. Retired in May 2020.
 
 ## School
 
@@ -122,6 +154,8 @@ Return to the club of the junior years. Includes 14 games on loan in Winterthur.
 - Shown as: 2003 to 2007
 - Sign: IT
 - Scenery: school
+- Carries: backpack
+- Detail: 2004-01, tower PC
 
 System, network and hardware management, and IT security.
 
@@ -134,7 +168,7 @@ System, network and hardware management, and IT security.
 - Milestone: 2016-10, Federal diplomas in marketing and in sales
 - Trophy: diplomas
 - Scenery: school
-- To confirm: start and end months
+- Carries: backpack
 
 Two federal diplomas, one in marketing and one in sales.
 
@@ -145,31 +179,24 @@ Two federal diplomas, one in marketing and one in sales.
 - Shown as: 2019 to 2023
 - Sign: ZHAW
 - Logo: zhaw
+- Detail: 2020-01, laptop
 - Colour: #0064a6
 - Milestone: 2023-07, Bachelor's degree in Business Information Technology
 - Trophy: cap
 - Scenery: campus
-- To confirm: start and end months
+- Carries: shoulder bag
 
 Started while still playing professionally.
 
 ## Work
-
-### Web designer
-
-- Organisation: Part-time
-- Dates: 2011-01 to 2020-12
-- Sign: WEB
-- Scenery: workshop
-- Lane: 2
-
-Set up, designed and ran a WordPress website.
 
 ### Marketing Manager
 
 - Organisation: Rheinmetall, Industrial & Laser Solutions
 - Dates: 2017-01 to 2019-08
 - Sign: RHEINMETALL
+- Logo: rheinmetall
+- Colour: #33475b
 - Scenery: factory
 
 Integrated an acquired company into the department and led a full website redesign.
@@ -181,6 +208,7 @@ Integrated an acquired company into the department and led a full website redesi
 - Main track: yes
 - Sign: PUZZLE ITC
 - Logo: puzzle
+- Detail: 2020-10, home office
 - Colour: #1e5a96
 - Scenery: containers
 
@@ -205,6 +233,7 @@ Co-led a team of 18, first Kubernetes and CI/CD, then platform engineering. Led 
 - Dates: 2026-02 to today
 - Main track: yes
 - Sign: CISCO
+- Logo: cisco
 - Colour: #0b7fab
 - Scenery: towers
 

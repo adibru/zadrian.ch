@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   version="1.0"
+   width="344.57001"
+   height="226"
+   id="svg2">
+  <defs
+     id="defs4">
+    <clipPath
+       id="clipPath5842">
+      <path
+         d="M 0.606,20.542 L 1.606,20.542 L 1.606,21.542 L 0.606,21.542 L 0.606,20.542 z"
+         id="path5844" />
+    </clipPath>
+    <clipPath
+       id="clipPath5834">
+      <path
+         d="M 520.099,462.848 L 541.868,462.848 L 541.868,484.617 L 520.099,484.617 L 520.099,462.848 z"
+         id="path5836" />
+    </clipPath>
+    <clipPath
+       id="clipPath5576">
+      <path
+         d="M 507.55,307.1 L 554.323,307.1 L 554.323,295.919 L 507.55,295.919 L 507.55,307.1 z"
+         id="path5578" />
+    </clipPath>
+    <clipPath
+       id="clipPath5168">
+      <path
+         d="M 539.812,649.203 L 539.812,641.348 C 539.812,637.998 535.865,635.272 531.013,635.272 C 526.161,635.272 522.214,637.998 522.214,641.348 L 522.214,649.203 C 522.214,652.553 526.161,655.278 531.013,655.278 C 535.865,655.278 539.812,652.553 539.812,649.203"
+         id="path5170" />
+    </clipPath>
+    <clipPath
+       id="clipPath5092">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path5094" />
+    </clipPath>
+    <clipPath
+       id="clipPath4800">
+      <path
+         d="M 0.015,7.833 L 1.015,7.833 L 1.015,8.833 L 0.015,8.833 L 0.015,7.833 z"
+         id="path4802" />
+    </clipPath>
+    <clipPath
+       id="clipPath4792">
+      <path
+         d="M 507.555,106.399 L 554.282,106.399 L 554.282,95.832 L 507.555,95.832 L 507.555,106.399 z"
+         id="path4794" />
+    </clipPath>
+    <clipPath
+       id="clipPath4478">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path4480" />
+    </clipPath>
+    <clipPath
+       id="clipPath4394">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path4396" />
+    </clipPath>
+    <clipPath
+       id="clipPath4374">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path4376" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4362"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-11.320236,-11.320236,0,511.96869,787.09897)"
+       spreadMethod="pad">
+      <stop
+         id="stop4364"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4366"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4346">
+      <path
+         d="M 533.499,796.129 L 533.208,796.475 L 533.208,796.475 C 533.223,796.213 533.231,795.945 533.231,795.673 C 533.231,792.27 532.045,789.512 530.582,789.512 C 532.222,789.512 533.507,792.071 533.507,795.673 C 533.507,795.828 533.503,795.979 533.499,796.129"
+         id="path4348" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4334"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-11.320236,-11.320236,0,509.04364,787.09897)"
+       spreadMethod="pad">
+      <stop
+         id="stop4336"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4338"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4318">
+      <path
+         d="M 527.933,795.673 C 527.933,795.945 527.942,796.213 527.957,796.475 L 527.955,796.475 L 527.665,796.129 C 527.66,795.979 527.657,795.828 527.657,795.673 C 527.657,792.071 528.943,789.512 530.582,789.512 C 529.119,789.512 527.933,792.27 527.933,795.673"
+         id="path4320" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4306"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-6.8454437,-6.8454437,0,509.12572,787.09944)"
+       spreadMethod="pad">
+      <stop
+         id="stop4308"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4310"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4290">
+      <path
+         d="M 528.051,797.485 C 528.385,799.987 529.393,801.836 530.582,801.836 C 529.307,801.836 528.221,800.199 527.821,797.763 L 528.051,797.485 z"
+         id="path4292" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4278"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-6.8454437,-6.8454437,0,511.88613,787.09944)"
+       spreadMethod="pad">
+      <stop
+         id="stop4280"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4282"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4262">
+      <path
+         d="M 533.112,797.485 L 533.113,797.485 L 533.342,797.763 C 532.943,800.199 531.857,801.836 530.582,801.836 C 531.772,801.836 532.779,799.987 533.112,797.485"
+         id="path4264" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4250"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-3.9851532,-3.9851532,0,510.50617,784.20023)"
+       spreadMethod="pad">
+      <stop
+         id="stop4252"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4254"
+         style="stop-color:#656b73;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4234">
+      <path
+         d="M 522.922,799.375 C 522.853,797.933 524.763,796.651 527.665,796.129 L 527.955,796.475 L 527.957,796.475 C 524.989,796.912 522.983,798.069 522.922,799.375 M 538.243,799.375 C 538.181,798.069 536.175,796.911 533.208,796.475 L 533.208,796.475 L 533.499,796.129 C 536.401,796.651 538.31,797.933 538.243,799.375 M 528.803,796.374 L 528.805,796.373 L 529.048,795.947 C 529.541,795.904 530.052,795.881 530.582,795.881 C 531.114,795.881 531.628,795.904 532.123,795.947 L 532.358,796.373 L 532.359,796.374 C 531.793,796.32 531.199,796.29 530.582,796.29 C 529.965,796.29 529.37,796.32 528.803,796.374"
+         id="path4236" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4218"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-13.983276,-13.983276,0,510.50566,787.09844)"
+       spreadMethod="pad">
+      <stop
+         id="stop4220"
+         style="stop-color:#c8ced2;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4222"
+         style="stop-color:#e9ecee;stop-opacity:1"
+         offset="0.12" />
+      <stop
+         id="stop4224"
+         style="stop-color:#f5f5f5;stop-opacity:1"
+         offset="0.20999999" />
+      <stop
+         id="stop4226"
+         style="stop-color:#545a62;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4202">
+      <path
+         d="M 530.582,801.836 C 527.307,801.836 524.393,800.977 524.039,799.809 C 523.643,798.5 526.552,797.316 530.582,797.316 C 534.612,797.316 537.521,798.5 537.125,799.809 C 536.772,800.977 533.857,801.836 530.582,801.836 M 522.962,799.768 C 523.253,800.92 526.768,802.595 530.582,802.595 C 534.397,802.595 537.79,801.399 538.202,799.768 C 538.663,797.943 535.276,796.29 530.582,796.29 C 525.888,796.29 522.501,797.943 522.962,799.768"
+         id="path4204" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4186"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-13.982101,-13.982101,0,510.50518,787.09993)"
+       spreadMethod="pad">
+      <stop
+         id="stop4188"
+         style="stop-color:#c8ced2;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4190"
+         style="stop-color:#e9ecee;stop-opacity:1"
+         offset="0.12" />
+      <stop
+         id="stop4192"
+         style="stop-color:#f5f5f5;stop-opacity:1"
+         offset="0.20999999" />
+      <stop
+         id="stop4194"
+         style="stop-color:#545a62;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4170">
+      <path
+         d="M 530.582,791.405 C 531.568,791.405 532.367,793.336 532.367,795.885 C 532.367,798.53 531.568,800.352 530.582,800.352 C 529.595,800.352 528.797,798.53 528.797,795.885 C 528.797,793.336 529.595,791.405 530.582,791.405 M 527.933,795.673 C 527.933,799.041 529.119,801.836 530.582,801.836 C 532.045,801.836 533.231,799.041 533.231,795.673 C 533.231,792.27 532.045,789.512 530.582,789.512 C 529.119,789.512 527.933,792.27 527.933,795.673"
+         id="path4172" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4150"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,-13.981903,-13.981903,0,510.50566,787.09844)"
+       spreadMethod="pad">
+      <stop
+         id="stop4152"
+         style="stop-color:#c8ced2;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4154"
+         style="stop-color:#e9ecee;stop-opacity:1"
+         offset="0.12" />
+      <stop
+         id="stop4156"
+         style="stop-color:#f5f5f5;stop-opacity:1"
+         offset="0.20999999" />
+      <stop
+         id="stop4158"
+         style="stop-color:#545a62;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4134">
+      <path
+         d="M 530.582,789.446 C 536.144,789.446 540.652,792.269 540.652,795.752 C 540.652,799.235 536.144,802.059 530.582,802.059 C 525.021,802.059 520.511,799.235 520.511,795.752 C 520.511,792.269 525.021,789.446 530.582,789.446 M 519.304,795.734 C 519.304,799.595 524.353,802.725 530.582,802.725 C 536.81,802.725 541.86,799.595 541.86,795.734 C 541.86,791.873 536.81,788.743 530.582,788.743 C 524.353,788.743 519.304,791.873 519.304,795.734"
+         id="path4136" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4114"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,4.3166656,4.3166656,0,510.50566,780.66851)"
+       spreadMethod="pad">
+      <stop
+         id="stop4116"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4118"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4098">
+      <path
+         d="M 537.125,799.809 C 536.772,800.977 533.857,801.836 530.582,801.836 C 527.307,801.836 524.393,800.977 524.039,799.809 C 523.733,798.796 525.408,797.857 528.051,797.486 L 527.821,797.764 L 527.821,797.764 C 525.683,798.128 524.412,798.904 524.705,799.729 C 525.06,800.73 527.641,801.456 530.582,801.456 C 533.523,801.456 536.104,800.73 536.458,799.729 C 536.752,798.904 535.481,798.128 533.342,797.764 L 533.113,797.486 C 535.756,797.857 537.433,798.796 537.125,799.809 M 531.981,797.6 C 531.536,797.566 531.069,797.547 530.582,797.547 C 530.094,797.547 529.627,797.566 529.183,797.6 L 529.181,797.6 L 528.891,797.389 C 529.426,797.343 529.992,797.316 530.582,797.316 C 531.172,797.316 531.737,797.343 532.273,797.389 L 531.982,797.6 L 531.981,797.6 z"
+         id="path4100" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4086"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-3.9095459,2.2571869,2.2571869,3.9095459,512.20284,777.73445)"
+       spreadMethod="pad">
+      <stop
+         id="stop4088"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4090"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4070">
+      <path
+         d="M 532.358,796.373 L 532.123,795.946 L 532.122,795.946 C 532.123,795.925 532.123,795.904 532.123,795.884 C 532.123,793.634 531.432,791.93 530.582,791.93 C 529.732,791.93 529.042,793.634 529.042,795.884 C 529.042,795.909 529.042,795.933 529.042,795.957 L 528.805,796.373 C 528.8,796.214 528.797,796.051 528.797,795.885 C 528.797,793.336 529.595,791.405 530.582,791.405 C 531.568,791.405 532.367,793.336 532.367,795.885 C 532.367,796.051 532.365,796.214 532.358,796.373"
+         id="path4072" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4058"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(-2.7039948,2.2689209,2.2689209,2.7039948,511.94289,781.46074)"
+       spreadMethod="pad">
+      <stop
+         id="stop4060"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4062"
+         style="stop-color:#545a61;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4042">
+      <path
+         d="M 529.181,797.6 L 528.891,797.389 C 529.13,799.196 529.797,800.352 530.582,800.352 C 531.368,800.352 532.033,799.196 532.273,797.389 L 531.982,797.6 L 531.981,797.6 C 531.737,798.969 531.203,799.826 530.582,799.826 C 529.962,799.826 529.426,798.969 529.182,797.6 L 529.181,797.6 z"
+         id="path4044" />
+    </clipPath>
+    <linearGradient
+       x1="0"
+       y1="0"
+       x2="1"
+       y2="0"
+       id="linearGradient4026"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0,7.9652863,7.9652863,0,510.50518,774.59865)"
+       spreadMethod="pad">
+      <stop
+         id="stop4028"
+         style="stop-color:#bdc0c6;stop-opacity:1"
+         offset="0" />
+      <stop
+         id="stop4030"
+         style="stop-color:#e9ebed;stop-opacity:1"
+         offset="0.1575" />
+      <stop
+         id="stop4032"
+         style="stop-color:#d4d6dc;stop-opacity:1"
+         offset="0.44" />
+      <stop
+         id="stop4034"
+         style="stop-color:#656b73;stop-opacity:1"
+         offset="1" />
+    </linearGradient>
+    <clipPath
+       id="clipPath4010">
+      <path
+         d="M 538.159,799.906 C 538.176,799.86 538.191,799.814 538.202,799.768 C 538.268,799.506 538.255,799.247 538.169,798.995 C 539.312,798.053 539.987,796.889 539.987,795.632 C 539.987,792.486 535.776,789.937 530.582,789.937 C 525.388,789.937 521.178,792.486 521.178,795.632 C 521.178,796.889 521.853,798.053 522.995,798.995 C 522.909,799.247 522.896,799.506 522.962,799.768 C 522.974,799.816 522.994,799.865 523.016,799.913 C 521.457,798.803 520.511,797.347 520.511,795.752 C 520.511,792.269 525.021,789.446 530.582,789.446 C 536.144,789.446 540.652,792.269 540.652,795.752 C 540.652,797.343 539.712,798.796 538.159,799.906"
+         id="path4012" />
+    </clipPath>
+    <clipPath
+       id="clipPath3930">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path3932" />
+    </clipPath>
+    <clipPath
+       id="clipPath3824">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path3826" />
+    </clipPath>
+    <clipPath
+       id="clipPath3722">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path3724" />
+    </clipPath>
+    <clipPath
+       id="clipPath3646">
+      <path
+         d="M 506.839,829.833 L 554.735,829.833 L 554.735,11.991 L 506.839,11.991 L 506.839,829.833 z"
+         id="path3648" />
+    </clipPath>
+    <clipPath
+       id="clipPath2752">
+      <path
+         d="M 490.394,-8.504 L 571.181,-8.504 L 571.181,850.394 L 490.394,850.394 L 490.394,-8.504 z"
+         id="path2754" />
+    </clipPath>
+    <clipPath
+       id="clipPath2716">
+      <path
+         d="M 31.42,549.536 L 31.42,264.643 L 478.504,264.643 L 478.504,549.536"
+         id="path2718" />
+    </clipPath>
+    <clipPath
+       id="clipPath2700">
+      <path
+         d="M 31.42,549.536 L 31.42,264.643 L 478.504,264.643 L 478.504,549.536"
+         id="path2702" />
+    </clipPath>
+    <clipPath
+       id="clipPath2680">
+      <path
+         d="M 26.457,257.953 L 491.339,257.953 L 491.339,552.756 L 26.457,552.756 L 26.457,257.953 z"
+         id="path2682" />
+    </clipPath>
+    <clipPath
+       id="clipPath2620">
+      <path
+         d="M 175.748,832.00903 L 653.82202,832.00903 L 653.82202,363.70801 L 175.748,363.70801 L 175.748,832.00903 z"
+         id="path2622" />
+    </clipPath>
+    <clipPath
+       id="clipPath2604">
+      <path
+         d="M 375.00201,515.89001 L 581.76501,515.89001 L 581.76501,313.944 L 375.00201,313.944 L 375.00201,515.89001 z"
+         id="path2606" />
+    </clipPath>
+    <clipPath
+       id="clipPath2588">
+      <path
+         d="M -5.33028,510.00104 L 201.43301,510.00104 L 201.43301,308.05502 L -5.33028,308.05502 L -5.33028,510.00104 z"
+         id="path2590" />
+    </clipPath>
+    <clipPath
+       id="clipPath2572">
+      <path
+         d="M 119.39301,679.97705 L 380.63998,679.97705 L 380.63998,424.03503 L 119.39301,424.03503 L 119.39301,679.97705 z"
+         id="path2574" />
+    </clipPath>
+    <clipPath
+       id="clipPath2556">
+      <path
+         d="M -275.703,411.49802 L 202.36999,411.49802 L 202.36999,-56.803398 L -275.703,-56.803398 L -275.703,411.49802 z"
+         id="path2558" />
+    </clipPath>
+    <clipPath
+       id="clipPath2540">
+      <path
+         d="M -308.24701,736.43103 L 305.34201,736.43103 L 305.34201,135.40601 L -308.24701,135.40601 L -308.24701,736.43103 z"
+         id="path2542" />
+    </clipPath>
+    <clipPath
+       id="clipPath2524">
+      <path
+         d="M 237.39801,464.91904 L 715.47101,464.91904 L 715.47101,-3.38239 L 237.39801,-3.38239 L 237.39801,464.91904 z"
+         id="path2526" />
+    </clipPath>
+    <clipPath
+       id="clipPath2508">
+      <path
+         d="M 31.104198,490.80002 L 509.17703,490.80002 L 509.17703,22.4993 L 31.104198,22.4993 L 31.104198,490.80002 z"
+         id="path2510" />
+    </clipPath>
+    <clipPath
+       id="clipPath2492">
+      <path
+         d="M 316.15701,480.56302 L 577.40405,480.56302 L 577.40405,224.62102 L 316.15701,224.62102 L 316.15701,480.56302 z"
+         id="path2494" />
+    </clipPath>
+    <clipPath
+       id="clipPath2476">
+      <path
+         d="M 228.244,363.28903 L 489.49103,363.28903 L 489.49103,107.34701 L 228.244,107.34701 L 228.244,363.28903 z"
+         id="path2478" />
+    </clipPath>
+    <clipPath
+       id="clipPath2460">
+      <path
+         d="M -14.4252,288.84403 L 192.33801,288.84403 L 192.33801,86.897095 L -14.4252,86.897095 L -14.4252,288.84403 z"
+         id="path2462" />
+    </clipPath>
+    <clipPath
+       id="clipPath2444">
+      <path
+         d="M -2.79759,849.35907 L 475.27603,849.35907 L 475.27603,381.05801 L -2.79759,381.05801 L -2.79759,849.35907 z"
+         id="path2446" />
+    </clipPath>
+    <clipPath
+       id="clipPath2428">
+      <path
+         d="M -37.646198,723.63 L 223.60101,723.63 L 223.60101,467.68802 L -37.646198,467.68802 L -37.646198,723.63 z"
+         id="path2430" />
+    </clipPath>
+    <clipPath
+       id="clipPath2418">
+      <path
+         d="M 0,0 L 595.276,0 L 595.276,841.89 L 0,841.89 L 0,0 z"
+         id="path2420" />
+    </clipPath>
+  </defs>
+  <g
+     transform="translate(5.1417825,-3.5885909)"
+     id="layer1">
+    <g
+       transform="matrix(0.7259694,0,0,-0.7259694,-17.951389,411.70895)"
+       clip-path="url(#clipPath2680)"
+       id="g2678">
+      <g
+         transform="translate(183.633,401.467)"
+         id="g2684">
+        <path
+           d="M 0,0 C 18.331,26.044 44.164,48.249 71.05,58.526 C 98.357,68.964 120.879,64.877 133.42,49.78 L 294.871,110.017 L 213.311,-25.505 L 116.979,-58.666 C 97.504,-86.303 69.968,-109.188 41.904,-118.573 C 14.286,-127.808 -7.42,-121.799 -18.643,-105.354 L -103.231,-134.475 L -147.83,-55.531 L 0,0"
+           id="path2686"
+           style="fill:#ed1c24;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+      <g
+         transform="translate(172.323,336.838)"
+         id="g2688">
+        <path
+           d="M 0,0 L -113.021,-46.721 L -125.964,-25.602 L -5.201,25.993 C -4.856,27.812 -4.401,29.539 -3.925,31.417 L -128.255,-21.836 L -140.903,-1.192 L -11.395,54.627 C 1.984,81.277 24.292,104.68 49.726,115.852 C 75.468,127.158 96.56,125.202 110.761,109.956 L 263.326,181.119 L 244.376,136.372 L 103.592,76.934 C 104.083,75.481 102.459,73.374 102.824,71.814 L 241.676,130.057 L 226.528,94.826 L 105.509,44.367 C 105.192,42.511 104.734,40.643 104.268,38.772 L 223.805,88.462 L 208.544,52.965 L 114.508,14.5 C 100.616,-13.763 76.915,-38.216 50.127,-48.94 C 23.673,-59.529 0.744,-54.089 -12.528,-37.464 L -97.429,-72.195 L -110.676,-50.577 L 1.199,-4.468 C 0.776,-3.019 0.311,-1.543 0,0"
+           id="path2690"
+           style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+      <g
+         transform="translate(51.648,311.795)"
+         id="g2692">
+        <path
+           d="M 0,0 L -8.71,12.097 L 110.639,84.007 C 121.573,112.396 141.765,139.157 165.674,153.807 C 189.907,168.653 212.229,167.575 225.855,153.424 L 362.459,235.729 L 353.622,211.271 L 218.317,130.433 C 208.756,147.356 188.653,150.916 166.433,137.405 C 144.484,124.061 126.454,97.671 119.329,71.293 L 0,0"
+           id="path2694"
+           style="fill:#244aa5;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+      <g
+         id="g2696">
+        <g
+           clip-path="url(#clipPath2700)"
+           id="g2698">
+          <g
+             transform="translate(51.648,311.795)"
+             id="g2704">
+            <path
+               d="M 0,0 L -8.71,12.097 L 110.639,84.007 C 121.573,112.396 141.765,139.157 165.674,153.807 C 189.907,168.653 212.229,167.575 225.855,153.424 L 362.459,235.729 L 353.622,211.271 L 218.317,130.433 C 208.756,147.356 188.653,150.916 166.433,137.405 C 144.484,124.061 126.454,97.671 119.329,71.293 L 0,0 z"
+               id="path2706"
+               style="fill:none;stroke:#ffffff;stroke-width:1.74199998;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:3.86400008;stroke-dasharray:none;stroke-opacity:1" />
+          </g>
+        </g>
+      </g>
+      <g
+         transform="translate(381.531,457.277)"
+         id="g2708">
+        <path
+           d="M 0,0 L -8.857,-24.517 L -99.273,-76.829 C -110.704,-106.562 -132.058,-134.115 -156.967,-148.264 C -181.538,-162.221 -203.41,-159.611 -216.191,-144.473 L -296.994,-191.223 L -306.048,-178.649 L -208.739,-121.845 C -199.823,-139.253 -180.186,-143.949 -157.761,-131.102 C -135.054,-118.094 -116.181,-90.96 -108.914,-63.574 L 0,0"
+           id="path2710"
+           style="fill:#244aa5;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+      <g
+         id="g2712">
+        <g
+           clip-path="url(#clipPath2716)"
+           id="g2714">
+          <g
+             transform="translate(381.531,457.277)"
+             id="g2720">
+            <path
+               d="M 0,0 L -8.857,-24.517 L -99.273,-76.829 C -110.704,-106.562 -132.058,-134.115 -156.967,-148.264 C -181.538,-162.221 -203.41,-159.611 -216.191,-144.473 L -296.994,-191.223 L -306.048,-178.649 L -208.739,-121.845 C -199.823,-139.253 -180.186,-143.949 -157.761,-131.102 C -135.054,-118.094 -116.181,-90.96 -108.914,-63.574 L 0,0 z"
+               id="path2722"
+               style="fill:none;stroke:#ffffff;stroke-width:1.74199998;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:3.86400008;stroke-dasharray:none;stroke-opacity:1" />
+          </g>
+        </g>
+      </g>
+      <g
+         transform="translate(67.932,289.146)"
+         id="g2724">
+        <path
+           d="M 0,0 L -8.879,12.334 L 100.009,76.921 C 99.754,73.822 99.678,70.757 99.791,67.749 C 99.903,64.738 100.201,61.887 100.673,59.202 L 0,0"
+           id="path2726"
+           style="fill:#244aa5;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+      <g
+         transform="translate(67.932,289.146)"
+         id="g2728">
+        <path
+           d="M 0,0 L -8.879,12.334 L 100.009,76.921 C 99.754,73.822 99.678,70.757 99.791,67.749 C 99.903,64.738 100.201,61.887 100.673,59.202 L 0,0 z"
+           id="path2730"
+           style="fill:none;stroke:#ffffff;stroke-width:1.74199998;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:3.86400008;stroke-dasharray:none;stroke-opacity:1" />
+      </g>
+      <g
+         transform="translate(274.607,429.339)"
+         id="g2732">
+        <path
+           d="M 0,0 L 123.222,73.088 L 114.375,48.602 L 1.001,-18.068 C 1.221,-14.885 1.255,-11.746 1.084,-8.675 C 0.914,-5.608 0.549,-2.714 0,0"
+           id="path2734"
+           style="fill:#244aa5;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+      <g
+         transform="translate(274.607,429.339)"
+         id="g2736">
+        <path
+           d="M 0,0 L 123.222,73.088 L 114.375,48.602 L 1.001,-18.068 C 1.221,-14.885 1.255,-11.746 1.084,-8.675 C 0.914,-5.608 0.549,-2.714 0,0 z"
+           id="path2738"
+           style="fill:none;stroke:#ffffff;stroke-width:1.74199998;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:3.86400008;stroke-dasharray:none;stroke-opacity:1" />
+      </g>
+      <g
+         transform="translate(233.673,413.645)"
+         id="g2740">
+        <path
+           d="M 0,0 L 0.079,-9.227 L 18.783,1.954 L 18.862,-12.773 L 0.206,-23.968 L 0.428,-49.456 L -14.799,-58.652 L -15.098,-31.871 L -31.088,-68.489 L -50.833,-80.414 L -29.089,-34.298 L -50.625,-15.239 L -31.29,-3.75 L -15.229,-20.216 L -15.517,5.623 L 24.91,29.644 L 24.977,14.896 L 0,0 z"
+           id="path2742"
+           style="fill:#244aa5;fill-opacity:1;fill-rule:nonzero;stroke:none" />
+      </g>
+    </g>
+  </g>
+</svg>

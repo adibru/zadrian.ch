@@ -1,7 +1,7 @@
 // The 3D scene. One axis is time: a point at date t lies at z = -(t - FROM) * S.
 // The hockey ice runs down the middle, school on the left as a path of books, side jobs on rails on the right.
 import * as T from 'three';
-import { bookGeometry, buildScenery, box, container, group, kit, mesh, player, put, signTexture, trophy } from './models.js';
+import { DETAIL, backNumber, bookGeometry, buildScenery, box, container, drawBanner, drawSign, group, kit, mesh, player, put, signTexture, trophy } from './models.js';
 
 const S = 30;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
@@ -17,13 +17,13 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
 
   // Logos named in the Markdown. A missing one falls back to the written sign.
   const images = {};
-  await Promise.all([...new Set(entries.map(e => e.logo).filter(Boolean))].map(async name => {
+  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo)]).filter(Boolean))].map(async name => {
     const url = logoUrl(name), img = new Image();
     if (!url) return console.warn(`No file for the logo "${name}" in content/logos.`);
     img.src = url;
     try { await img.decode(); images[name] = img; } catch { console.warn(`The logo "${name}" could not be read.`); }
   }));
-  for (const e of entries) e.image = images[e.logo] ?? null;
+  for (const e of entries) { e.image = images[e.logo] ?? null; for (const x of e.stops) x.image = images[x.logo] ?? null; }
 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .3, 1600);
   scene.fog = new T.Fog('#ffffff', 50, 170);
@@ -42,9 +42,9 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   const std = (color, o) => new T.MeshStandardMaterial({ color, roughness: .8, ...o });
 
   // The sideways place of each track. The main work track leaves the right side and takes the middle.
-  const side = { school: () => -7.4, work: { 1: () => 7.8, 2: () => 11.6 } };
+  const side = { school: () => -7.4, work: () => 7.8 };
   const mainU = t => mix(5.4, 0, smooth((t - HAND) / .75));
-  const trackU = e => (e.main ? mainU : e.lane === 'school' ? side.school : side.work[e.row]);
+  const trackU = e => (e.main ? mainU : e.lane === 'school' ? side.school : side.work);
 
   function strip(a, b, u0, u1, y, material, u = () => 0) {
     const n = Math.max(2, Math.ceil((b - a) * 16)), p = [], uv = [], ix = [];
@@ -104,37 +104,18 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   const readable = (ink, ground) => { const [a, b] = [light(ink), light(ground)].sort((x, y) => y - x); return (a + .05) / (b + .05) >= 3 ? ink : '#ffffff'; };
   const clubs = entries.filter(e => e.lane === 'hockey'), gates = [];
   for (const e of clubs) {
-    const [a, b] = e.colours, g = group(box(.5, 5, .5, a, -4.7, 2.5, 0), box(.5, 5, .5, a, 4.7, 2.5, 0), box(9.9, .22, .6, b, 0, 5.95, 0));
-    g.add(new T.Mesh(new T.BoxGeometry(9.9, 1.5, .3), std('#ffffff', { map: signTexture(1320, 200, (c, w, h) => {
-      c.fillStyle = a;
-      c.fillRect(0, 0, w, h);
-      c.font = `800 ${h * .86}px "Saira Condensed","Arial Narrow",sans-serif`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillStyle = readable(b, a);
-      c.fillText(e.sign, w / 2, h * .54);
-    }) })));
-    g.children[3].position.y = 5.1;
-    g.children.forEach(o => { o.castShadow = true; });
+    const [a, b] = e.colours, g = group(box(.5, 5.6, .5, a, -4.7, 2.8, 0), box(.5, 5.6, .5, a, 4.7, 2.8, 0), box(9.9, .22, .6, b, 0, 6.8, 0));
+    g.add(mesh(new T.BoxGeometry(9.9, 2.3, .3), std('#ffffff', { map: signTexture(1376, 320, (c, w, h) => drawBanner(c, w, h, e, a, readable(b, a))) }), 0, 5.55, 0));
     g.position.copy(at(e.start + .14));
     scene.add(g);
     gates.push({ g, t: e.start + .14 });
   }
 
   // A stop on the way, such as a loan: a small shelter beside the ice, and no line across it
-  for (const { stop } of clubs) if (stop) {
-    const face = signTexture(900, 200, (c, w, h) => {
-      c.fillStyle = '#0d1f3c';
-      c.fillRect(0, 0, w, h);
-      let f = 180;
-      do { f -= 4; c.font = `800 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; } while (c.measureText(stop.sign).width > w - 50);
-      c.fillStyle = '#ffffff';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(stop.sign, w / 2, h * .54);
-    });
-    const board = mesh(new T.BoxGeometry(3.6, .8, .12), std('#ffffff', { map: face }), 0, 2.75, .7);
-    scene.add(put(group(board, box(3.8, .14, 1.7, '#5f7488', 0, 2.3, 0), box(3.4, 2, .1, '#bfe4f7', 0, 1.25, -.7), box(.12, 2.3, .12, '#39465a', -1.7, 1.15, .6), box(.12, 2.3, .12, '#39465a', 1.7, 1.15, .6), box(2.6, .14, .6, '#b98a56', 0, .7, -.3)), cx(stop.t) + 6.3, .15, cz(stop.t + .1), -.35));
+  for (const stop of clubs.flatMap(e => e.stops)) {
+    const face = signTexture(1008, 336, (c, w, h) => drawBanner(c, w, h, stop, '#0d1f3c', '#ffffff'));
+    const board = mesh(new T.BoxGeometry(4.2, 1.4, .12), std('#ffffff', { map: face }), 0, 3.05, .7);
+    scene.add(put(group(board, box(3.8, .14, 1.7, '#5f7488', 0, 2.3, 0), box(3.4, 2, .1, '#bfe4f7', 0, 1.25, -.7), box(.12, 2.3, .12, '#39465a', -1.7, 1.15, .6), box(.12, 2.3, .12, '#39465a', 1.7, 1.15, .6), box(2.6, .14, .6, '#b98a56', 0, .7, -.3)), cx(stop.start) + 6.3, .15, cz(stop.start + .1), -.35));
   }
 
   // The end of the ice: the boards of a rink, and the skates left on a bench
@@ -147,7 +128,12 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   const skate = () => group(box(.34, .55, .36, '#14181f', 0, .3, -.1), box(.34, .26, .72, '#14181f', 0, .1, .06), box(.06, .13, .8, '#dfe8ee', 0, -.1, .06));
   scene.add(put(group(box(3, .16, .8, '#b98a56', 0, .75, 0), box(.16, .75, .7, '#6d7787', -1.1, .37, 0), box(.16, .75, .7, '#6d7787', 1.1, .37, 0), put(skate(), -.4, 1, 0, .3), put(skate(), .4, 1, 0, -.2)), cx(ICE) - 3.2, 0, cz(ICE + .09), .35));
 
-  // ---------- Land: snow while there is ice, meadow after it
+  // ---------- Land. Every date has its season: a year of the valley runs from snow to blossom, meadow, autumn and snow.
+  const YEAR = [[0, '#f3f8fb'], [.17, '#f3f8fb'], [.29, '#b4d489'], [.45, '#86bd5f'], [.66, '#7fb257'], [.77, '#d3a554'], [.85, '#c08d4c'], [.92, '#f3f8fb'], [1, '#f3f8fb']].map(([f, c]) => [f, new T.Color(c)]);
+  const ground = (t, out) => { const f = t - Math.floor(t), i = YEAR.findIndex(k => k[0] >= f), [b, d] = YEAR[i], [a, c] = YEAR[Math.max(0, i - 1)]; return out.copy(c).lerp(d, b === a ? 0 : (f - a) / (b - a)); };
+  // How much of each season there is at a date, 0 to 1.
+  const near = (t, mid, half) => { const d = Math.abs(t - Math.floor(t) - mid); return clamp((half - Math.min(d, 1 - d)) / .06, 0, 1); };
+  const winter = t => near(t, .03, .17), spring = t => near(t, .31, .1), autumn = t => near(t, .79, .1);
   const wave = (x, z) => Math.sin(x * .13 + z * .05) * .5 + Math.sin(z * .11 - x * .07 + 2) * .3 + Math.sin(x * .31 + z * .23) * .2;
   const dateOf = z => FROM - z / S;
   const height = (u, z) => {
@@ -158,7 +144,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
     const tall = 1 + .55 * Math.sin(z * .012 + 1);
     return Math.pow(Math.min(a - FLAT, 80), 1.12) * .4 * tall * (.75 + wave(u * .8, z) * .75);
   };
-  const green = (u, z) => clamp((dateOf(z) - ICE - .02 + wave(u, z) * .18) * 2.2, 0, 1) * clamp((62 - Math.abs(u) + wave(u * 2, z) * 10) / 16, 0, 1);
+  const valley = (u, z) => clamp((66 - Math.abs(u) + wave(u * 2, z) * 10) / 18, 0, 1); // the high slopes keep their snow
   {
     const half = [3.4, 4.4, 5.4, 6.6, 10, 15, 20, 24, 29, 36, 45, 58, 76, 100, 140, 210, 330, 520], U = [...half.map(x => -x).reverse(), ...half];
     const p = [], col = [], ix = [], z0 = 90, z1 = cz(TO) - 330, rows = Math.round((z0 - z1) / 3.4), a = new T.Color(), b = new T.Color();
@@ -166,7 +152,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
       const z = mix(z0, z1, r / rows);
       U.forEach((u, k) => {
         const j = Math.abs(u) > FLAT ? (rnd() - .5) * 3 : 0;
-        a.set('#f3f8fb').lerp(b.set(wave(u * 3, z * 3) > .1 ? '#8fc06a' : '#7fb45f'), green(u, z));
+        a.set('#f3f8fb').lerp(ground(dateOf(z) + wave(u, z) * .03, b), valley(u, z)).multiplyScalar(wave(u * 3, z * 3) > .1 ? 1 : .965);
         p.push(cx(dateOf(z)) + u + j, height(u, z), z + j);
         col.push(a.r, a.g, a.b);
         if (r < rows && k < U.length - 1) { const i = r * U.length + k, n = i + U.length; ix.push(i, i + 1, n, i + 1, n + 1, n); }
@@ -184,7 +170,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   const dummy = new T.Object3D();
   {
     const n = 760, parts = [[new T.ConeGeometry(1.5, 2.6, 7), '#2f6158', 1.9], [new T.ConeGeometry(1.1, 2.2, 7), '#3c7468', 3.3], [new T.ConeGeometry(.75, 1.7, 7), '#ffffff', 4.5], [new T.CylinderGeometry(.22, .28, 1, 6), '#6a4f3d', .4]];
-    const all = parts.map(([g, c], i) => { const m = new T.InstancedMesh(g, std(c, { flatShading: true }), n); m.castShadow = i < 3; m.frustumCulled = false; scene.add(m); return m; }), c = new T.Color();
+    const all = parts.map(([g, c], i) => { const m = new T.InstancedMesh(g, std(i < 3 ? '#ffffff' : c, { flatShading: true }), n); m.castShadow = i < 3; m.frustumCulled = false; scene.add(m); return m; }), c = new T.Color();
     for (let k = 0; k < n; k++) {
       const z = 40 - rnd() * (-cz(TO) + 190), u = (rnd() < .5 ? 1 : -1) * (FLAT + 4 + Math.pow(rnd(), 1.6) * 44), s = .7 + rnd() * .9;
       all.forEach((m, i) => {
@@ -194,7 +180,8 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
         dummy.updateMatrix();
         m.setMatrixAt(k, dummy.matrix);
       });
-      all[2].setColorAt(k, c.set(dateOf(z) < ICE + .3 ? '#f4fafc' : k % 5 ? '#5c9a72' : '#f3a9bd'));
+      const t = dateOf(z), snow = winter(t) > .4, larch = k % 5 < 2 && autumn(t) > .3, bloom = k % 4 === 0 && spring(t) > .3;
+      [['#2f6158', '#c4822f', '#e693ad'], ['#3c7468', '#d9983a', '#f0a8be'], ['#4d8a72', '#e8ad4a', '#f8c3d2']].forEach(([plain, gold, pink], i) => all[i].setColorAt(k, c.set(snow && i === 2 ? '#ffffff' : larch ? gold : bloom ? pink : plain)));
     }
   }
 
@@ -220,17 +207,12 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   // ---------- Trains: engine first, wagons behind. The main train has an open car at the end for you.
   const paintOf = e => [e.colour ?? '#5aa3d6', readable('#0d1f3c', e.colour ?? '#5aa3d6')];
   const wheels = () => [-1.3, 1.3].flatMap(z => [-.62, .62].map(x => { const w = mesh(new T.CylinderGeometry(.3, .3, .14, 14), '#2a3342', x, .3, z); w.rotation.z = Math.PI / 2; return w; }));
-  const wagon = ([c, ink], text) => {
+  const wagon = ([c, ink], entry) => {
     const g = group(box(1.9, 1.75, 4.1, c, 0, 1.42, 0), box(1.7, .2, 3.9, '#e9eef2', 0, 2.38, 0), box(1.6, .25, 3.7, '#39465a', 0, .48, 0), ...wheels());
     const map = signTexture(740, 230, (k, w, h) => {
       k.fillStyle = c;
       k.fillRect(0, 0, w, h);
-      let f = 190;
-      do { f -= 6; k.font = `800 ${f}px "Saira Condensed","Arial Narrow",sans-serif`; } while (k.measureText(text).width > w - 40);
-      k.fillStyle = ink;
-      k.textAlign = 'center';
-      k.textBaseline = 'middle';
-      k.fillText(text, w / 2, h / 2 + 6);
+      drawSign(k, w, h, entry, ink, .88);
     });
     for (const x of [-1, 1]) { const m = new T.Mesh(new T.PlaneGeometry(3.7, 1.15), std('#ffffff', { map })); m.position.set(x * .965, 1.5, 0); m.rotation.y = x * Math.PI / 2; g.add(m); }
     return g;
@@ -244,7 +226,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
     o.lookAt(b.x, .2, b.z);
   };
   const sideTrains = rails.filter(e => !e.main).map(e => {
-    const cars = [wagon(paintOf(e), e.sign), engine(paintOf(e)[0])];
+    const cars = [wagon(paintOf(e), e), engine(paintOf(e)[0])];
     scene.add(...cars);
     return { e, cars, u: trackU(e) };
   });
@@ -280,8 +262,12 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
     });
     p.meshes.forEach(m => { m.instanceMatrix.needsUpdate = true; });
   }
-  const student = player('#7b3f8c', '#ffffff', { coat: true });
-  student.userData.up.add(box(.62, .78, .34, '#f2b51b', 0, 1.45, -.48));
+  const HAIR = '#a07c48';
+  const student = player('#7b3f8c', '#ffffff', { coat: true, hair: HAIR });
+  const strap = box(.1, 1.35, .06, '#5b4030', 0, 1.42, -.36);
+  strap.rotation.z = -.62;
+  const bags = { backpack: group(box(.62, .78, .34, '#f2b51b', 0, 1.45, -.48), box(.44, .3, .12, '#d99a10', 0, 1.3, -.68)), 'shoulder bag': group(strap, box(.3, .56, .82, '#7a5638', .66, .82, -.04), box(.05, .3, .84, '#5b4030', .82, .96, -.04)) };
+  student.userData.up.add(...Object.values(bags));
   scene.add(student);
 
   // ---------- Milestones
@@ -293,6 +279,15 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
     return { e, t, object, update };
   });
   const swiss = trophies.filter(x => x.e.lane === 'hockey');
+
+  // ---------- Details of the time
+  const details = entries.flatMap(e => e.details.filter(d => DETAIL[d.kind]).map(d => {
+    const { object, update } = DETAIL[d.kind]();
+    object.position.add(at(d.t));
+    scene.add(object);
+    return { object, update, range: d.kind === 'planes' ? 60 : 190 };
+  }));
+  const maskFrom = Math.min(Infinity, ...entries.flatMap(e => e.details.filter(d => d.kind === 'masks').map(d => d.t)));
 
   // ---------- Buildings beside each start
   const animated = entries.filter(e => e.scenery !== 'none').map(e => {
@@ -310,7 +305,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   }));
   sky.renderOrder = -1;
   scene.add(sky);
-  const flakes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#ffffff', size: .17, transparent: true, depthWrite: false }));
+  const flakes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: '#ffffff', size: .19, transparent: true, depthWrite: false }));
   flakes.geometry.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 700 }, () => [rnd() * 60 - 30, rnd() * 26, rnd() * 60 - 40]).flat(), 3));
   flakes.frustumCulled = false;
   scene.add(flakes);
@@ -321,8 +316,13 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
   trail.frustumCulled = false;
 
   // ---------- You, and the team around you
-  const me = player('#24509c', '#ffffff'), office = player('#0d1f3c', '#e9eef2', { coat: true });
+  const me = player('#24509c', '#ffffff'), office = player('#0d1f3c', '#e9eef2', { coat: true, hair: HAIR });
   const mates = [[-2.2, .1], [2, .17], [-1.2, .3], [2.3, -.07]].map(([u, d]) => ({ u, d, p: player('#24509c', '#ffffff') }));
+  const number = backNumber();
+  me.userData.up.add(number.mesh);
+  const masked = mates.map(m => m.p).concat(office, me).map(p => { const m = mesh(new T.SphereGeometry(.24, 12, 8), '#8ecbf0', 0, 2.03, .17); m.scale.set(1.1, .75, .85); p.userData.up.add(m); return m; });
+  // You are a boy when the ice begins and grown up when the professional years do.
+  const grown = t => mix(.7, 1.04, smooth((t - FROM) / 5));
   scene.add(me, office, ...mates.map(m => m.p));
   let today = FROM;
   const jersey = (p, t) => { const c = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0]; const [a, b] = swiss.some(x => today >= x.t - .02 && today < x.t + SHOWN + .02) ? ['#d2232f', '#ffffff'] : c.colours; p.userData.A.color.set(a); p.userData.B.color.set(b); };
@@ -335,6 +335,14 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
     d.up.rotation.x = .32;
     d.up.rotation.z = k * .1;
     jersey(p, t);
+    // On loan, only you wear the other club's jersey.
+    const loan = p === me && clubs.flatMap(e => e.stops).find(x => t >= x.start + .1 && t < x.end && x.colours);
+    if (p === me) {
+      const club = clubs.findLast(e => e.start + .14 <= t) ?? clubs[0], abroad = swiss.some(x => today >= x.t - .02 && today < x.t + SHOWN + .02), shirt = loan?.colours[0] ?? club.colours[0];
+      number.set(abroad ? null : loan ? loan.number : club.number, readable('#ffffff', shirt) === '#ffffff' && light(shirt) < .4 ? '#ffffff' : '#0d1f3c');
+      p.scale.setScalar(grown(t));
+    }
+    if (loan) { d.A.color.set(loan.colours[0]); d.B.color.set(loan.colours[1]); }
   };
 
   let W = 1, H = 1, wide = false, time = 0;
@@ -362,12 +370,17 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
       // Skaters. The team stops at the end of the ice and you go on.
       skateTo(me, onIce, 0, 0);
       trail.geometry.setDrawRange(0, Math.floor(clamp((t - FROM) / (ICE - .03 - FROM), 0, 1) * trail.geometry.index.count / 6) * 6);
-      for (const { g, t: when } of gates) { g.position.y = -7 * smooth((t - when - .06) / .16); g.visible = g.position.y > -6.9; }
+      for (const { g, t: when } of gates) { g.position.y = -8 * smooth((t - when - .06) / .16); g.visible = g.position.y > -7.9; }
       const step = at(HAND + .02, mainU(HAND), 1);
       me.position.lerp(step, board);
       me.position.y += Math.sin(board * Math.PI) * 1.8;
       me.visible = board < .98;
       mates.forEach(({ u, d, p }, i) => skateTo(p, Math.min(t + d, ICE - .05 - i * .035), u + Math.sin(t * 5 + i) * .3, i * 2));
+      // The ice has ended: the team turns round to say goodbye.
+      const bye = smooth((t - ICE + .13) / .08);
+      if (bye > 0) mates.forEach(({ p }, i) => { p.rotation.y += Math.PI * bye; p.userData.up.rotation.set(mix(.32, -.38, bye), 0, Math.sin(time * 2 + i) * .06 * bye); });
+      const masks = t >= maskFrom && t < maskFrom + 1;
+      masked.forEach(m => { m.visible = masks; });
 
       // The main train waits at the end of the ice, then carries you
       const ride = Math.max(t, HAND + .02);
@@ -410,6 +423,8 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
         if (t < p.e.start - .3 || t > p.e.end + 1) continue;
         const q = clamp(t, p.e.start + .5 * GAP, p.e.end - 1.6 * GAP), walk = clamp(p.e.end - 1.6 * GAP - t, 0, .1) * 10 * Math.sin(t * S * 1.37);
         student.visible = true;
+        student.scale.setScalar(grown(t));
+        for (const name in bags) bags[name].visible = name === (p.e.carries ?? 'backpack');
         student.position.copy(at(q, side.school(), topOf(p, q) + .12));
         student.rotation.y = Math.PI;
         student.userData.L.rotation.x = walk * .6;
@@ -420,6 +435,7 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
         x.object.visible = Math.abs(x.object.position.z - cz(t)) < 170;
         if (x.object.visible) x.update(time, smooth((t - x.t + .03) / .1));
       }
+      for (const { object, update, range } of details) { object.visible = Math.abs(object.position.z - cz(t)) < range; if (object.visible) update?.(time); }
       for (const { g, update } of animated) { g.visible = Math.abs(g.position.z - cz(t)) < 190; if (g.visible) update?.(time); }
 
       // Camera: starts high over the whole valley, then settles behind you
@@ -442,7 +458,9 @@ export async function createScene(host, { entries, FROM, TO, HAND, ICE, SHOWN, l
       sky.position.copy(cam.position);
       sun.target.position.copy(at(t, 0)).add(v.set(0, 0, -6));
       sun.position.copy(sun.target.position).add(v.set(-14, 28, 14));
-      const cold = clamp((ICE - t) * 2, 0, 1) * .75;
+      // Snow in winter, petals in spring, leaves in autumn
+      const cold = Math.max(winter(t), spring(t) * .8, autumn(t)) * .8;
+      flakes.material.color.set(winter(t) > 0 ? '#ffffff' : spring(t) > 0 ? '#f3a9bd' : '#cf7f2c');
       flakes.visible = cold > .01;
       flakes.material.opacity = cold;
       if (flakes.visible) {

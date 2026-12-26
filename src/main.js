@@ -58,13 +58,13 @@ function drawPanel(t) {
       if (extra) org.className = 'beside';
       row.append(el('h2', extra ? 'beside' : '', e.title), org);
       if (e.stats) row.append(el('p', 'stats', e.stats.text));
-      if (e.stop && mid >= e.stop.t) row.append(el('p', 'stats', e.stop.text));
+      for (const x of e.stops) if (mid >= x.start && mid < x.end) row.append(el('p', 'stats', x.text));
       if (e.text && e.main) row.append(el('p', 'text', e.text));
     }
     return row;
   });
   // Where a milestone or a loan needs the room, a phone leaves out the longer text.
-  $('panel').classList.toggle('tight', !!reached || states[0].active.some(e => e.stop && mid >= e.stop.t));
+  $('panel').classList.toggle('tight', !!reached || states[0].active.some(e => e.stops.some(x => mid >= x.start && mid < x.end)));
   $('panel').replaceChildren(top, ...(reached ? [el('p', 'reached', `${labels.Milestone}: ${reached.text}`)] : []), ...rows);
 }
 
@@ -78,8 +78,8 @@ function drawChart() {
   if (!width) return;
   const h = chart.clientHeight, k = h / 92, s = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const a in attrs) n.setAttribute(a, attrs[a]); if (text) n.textContent = text; return n; };
   chart.setAttribute('viewBox', `0 0 ${width} ${h}`);
-  const Y = { school: 10, hockey: 28, work: 48 }, out = [];
-  const mid = e => (Y[e.lane] + (e.row - 1) * 9 + (e.row > 1 ? 3 : 0)) * k;
+  const Y = { school: 14, hockey: 34, work: 56 }, out = [];
+  const mid = e => Y[e.lane] * k;
   out.push(s('path', { d: `M${X(FROM)} ${Y.hockey * k}H${X(ICE)}L${X(HAND + .5)} ${Y.work * k}H${X(TO)}`, fill: 'none', stroke: '#0d1f3c', 'stroke-width': 18 * k, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
   for (const e of entries) {
     const a = X(e.start), b = X(Math.min(e.end ?? TO, TO)), t = e.main ? 12 * k : 6 * k;
@@ -89,7 +89,7 @@ function drawChart() {
   }
   const diamond = (t, y, r, fill) => s('path', { d: `M${X(t)} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z`, fill, stroke: '#0d1f3c', 'stroke-width': 2 });
   for (const x of milestones) { const n = diamond(x.t, mid(x.entry), 6.5 * k, '#fff'); n.append(s('title', {}, x.text)); out.push(n); }
-  for (const e of entries) if (e.stop) { const n = s('circle', { cx: X(e.stop.t), cy: mid(e), r: 3 * k, fill: '#fff' }); n.append(s('title', {}, e.stop.text)); out.push(n); }
+  for (const e of entries) for (const x of e.stops) { const n = s('rect', { x: X(x.start), y: mid(e) - 2 * k, width: X(x.end) - X(x.start), height: 4 * k, rx: 2 * k, fill: '#fff' }); n.append(s('title', {}, x.text)); out.push(n); }
   const step = width < 500 ? 5 : width < 900 ? 2 : 1;
   for (let y = Math.ceil(FROM); y <= TO; y++) if (y % step === 0 && X(y) < width - 16) out.push(s('text', { x: X(y), y: h - 3, 'text-anchor': 'middle' }, width < 1500 && step === 1 ? `’${String(y).slice(2)}` : y));
   out.push(s('path', { id: 'here', d: `M0 0V${h - 18}`, stroke: '#0d1f3c', 'stroke-width': 3 }), s('circle', { id: 'knob', cy: 5, r: 5, fill: '#0d1f3c' }));
@@ -110,7 +110,7 @@ chart.addEventListener('mousedown', e => e.preventDefault()); // no focus ring f
 chart.addEventListener('pointermove', e => { if (chart.hasPointerCapture(e.pointerId)) dragTo(e); });
 
 // ---------- Stops: every date on which something starts, a milestone is reached or a loan begins
-const STOPS = [...new Set(entries.flatMap(e => [e.start, e.milestone?.t, e.stop?.t].filter(Boolean)))].sort((a, b) => a - b).map((t, i) => (i ? Math.min(t + .06, TO) : t));
+const STOPS = [...new Set(entries.flatMap(e => [e.start, e.milestone?.t, ...e.stops.map(x => x.start)].filter(Boolean)))].sort((a, b) => a - b).map((t, i) => (i ? Math.min(t + .06, TO) : t));
 let goal = null, goalTimer = 0;
 function step(dir) {
   const t = goal ?? dateAt(scrollY);
