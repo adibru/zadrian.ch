@@ -73,17 +73,26 @@ const advice = () => {
   return group(put(worker('#0d1f3c', 1), -.78, 0, 0, 1.15), put(worker('#e07b2c', 2), .78, 0, 0, -1.15), sheet);
 };
 
-// Where applications run: two clouds and a rack of servers. Each carries its name.
+// Where applications run: two clouds and a rack of servers. No words: a globe marks the cloud for everyone,
+// a padlock the private one.
 const PLACES = [
-  () => cloud([[0, 0, 1.15], [-1.15, -.25, .8], [1.15, -.2, .85], [-.5, .35, .85], [.65, .3, .75]], '#ffffff'),
-  () => cloud([[0, 0, 1.05], [-1.2, -.2, .85], [1.1, -.3, .75], [.45, .35, .9], [-.6, .25, .7]], '#bcd8ec'),
+  () => cloud([[0, 0, 1.15], [-1.15, -.25, .8], [1.15, -.2, .85], [-.5, .35, .85], [.65, .3, .75]], '#ffffff', globe()),
+  () => cloud([[0, 0, 1.05], [-1.2, -.2, .85], [1.1, -.3, .75], [.45, .35, .9], [-.6, .25, .7]], '#bcd8ec', padlock()),
   () => {
     const g = group(box(2.9, 2.2, 1.6, '#2a3342', 0, 0, 0));
     for (let i = 0; i < 4; i++) { g.add(box(2.6, .4, .1, '#4a5668', 0, .78 - i * .52, .8)); for (let k = 0; k < 4; k++) g.add(box(.1, .1, .06, kit(k % 3 ? '#4be08a' : '#ffd23f', { emissive: k % 3 ? '#1fae5c' : '#c99a10', emissiveIntensity: .8 }), -1.1 + k * .24, .78 - i * .52, .87)); }
     return bake(g);
   },
 ];
-const cloud = (puffs, c) => { const white = kit(c, { roughness: 1, emissive: c, emissiveIntensity: .18 }); return bake(group(...puffs.map(([x, y, r]) => mesh(new T.SphereGeometry(r, 22, 16), white, x, y, 0)))); };
+const cloud = (puffs, c, badge) => { const white = kit(c, { roughness: 1, emissive: c, emissiveIntensity: .18 }); return group(bake(group(...puffs.map(([x, y, r]) => mesh(new T.SphereGeometry(r, 22, 16), white, x, y, 0)))), put(badge, 0, -.42, 1.3)); };
+const globe = () => {
+  const line = kit('#ffffff', { roughness: .5 }), ring = (r, y, turn) => { const m = mesh(new T.TorusGeometry(r, .035, 8, 32), line, 0, y, 0); if (turn === null) m.rotation.x = Math.PI / 2; else m.rotation.y = turn; return m; };
+  return bake(group(mesh(new T.SphereGeometry(.7, 28, 20), kit('#1f7fd1', { roughness: .4 })), ring(.71, 0, null), ring(.61, .36, null), ring(.61, -.36, null), ring(.71, 0, .3), ring(.71, 0, 1.35), ring(.71, 0, 2.4)));
+};
+const padlock = () => {
+  const gold = kit('#f2b51b', { roughness: .35, metalness: .3 }), dark = kit('#0d1f3c');
+  return bake(group(box(1.15, .9, .4, gold, 0, -.2, 0), mesh(new T.TorusGeometry(.36, .09, 10, 24, Math.PI), kit('#5c6878', { roughness: .3, metalness: .6 }), 0, .26, 0), mesh(new T.CylinderGeometry(.12, .12, .06, 16).rotateX(Math.PI / 2), dark, 0, -.12, .21), box(.1, .3, .06, dark, 0, -.3, .21)));
+};
 
 const DETAILS = {
   // A project at a customer. You advise with the plan in hand, your crew builds, and the customer ends up with a platform.
@@ -145,12 +154,12 @@ const DETAILS = {
     const teams = colours.flatMap((c, i) => [-.75, .75].map((d, k) => ({ i, o: put(worker(c, i * 2 + k), (i - 1) * 4.35 + d, y, 1.75, Math.PI + d * .5) })));
     const builders = [[-5.4, 4.7, 2.4], [-3.6, 4.9, 2.9]].map(([x, z, r], i) => put(worker(BLUE, i), x, 0, z, r));
     // Applications on their way from the platform to every environment
-    const names = list(labels.Environments).slice(0, 3), HIGH = 6.6, places = names.map((n, i) => {
-      const x = (i - (names.length - 1) / 2) * 4.6, sign = put(board(n, 3.5, .74, '#0d1f3c'), 0, -1.6, 1.1);
+    const HIGH = 6.6, places = PLACES.map((place, i) => {
+      const x = (i - (PLACES.length - 1) / 2) * 4.6;
       const apps = colours.filter((_, k) => k !== (i + 1) % 3).map((c, k) => put(box(.62, .62, .62, c), k * .8 - .4, i === 2 ? 1.42 : 1.42 - k * .06, .1));
-      return { x, o: group(PLACES[i](), sign, put(box(3.66, .88, .1, '#ffffff'), 0, -1.6, 1.03), ...apps) };
+      return { x, o: group(place(), ...apps) };
     });
-    const start = new T.Vector3(), end = new T.Vector3(), moving = names.flatMap((_, i) => colours.map((c, k) => ({ i, k, o: box(.5, .5, .5, c) }))).filter(m => m.k !== (m.i + 1) % 3);
+    const start = new T.Vector3(), end = new T.Vector3(), moving = PLACES.flatMap((_, i) => colours.map((c, k) => ({ i, k, o: box(.5, .5, .5, c) }))).filter(m => m.k !== (m.i + 1) % 3);
     const g = group(...places.map(q => q.o), ...moving.map(q => q.o), base, ...tiles.map(q => q.o), ...loads.map(l => l.o), ...teams.map(q => q.o), ...builders, put(advice(), LIGHT ? 5.9 : 7.6, 0, 4));
     g.position.x = LIGHT ? -5.8 : -12.5;
     if (LIGHT) g.scale.setScalar(.6);
@@ -233,11 +242,11 @@ const DETAILS = {
     const wings = [-1, 1].flatMap(s => [[1.15, .52, .1], [.8, .38, -.42]].map(([l, d, z]) => { const m = mesh(new T.SphereGeometry(1, 18, 10).scale(l / 2, .03, d), film, s * l / 2, 0, 0), hinge = put(group(m), s * .3, .68, z); m.rotation.y = s * .3; hinge.userData.s = s; return hinge; }));
     const legs = [-1, 1].flatMap(s => [-.35, .05, .45].map(z => { const m = mesh(new T.CapsuleGeometry(.05, .24, 4, 8), black, s * .36, -.78, z); m.rotation.z = s * .3; return m; }));
     bee.add(head, sting, ...wings, ...legs);
-    bee.scale.setScalar(1.35);
+    bee.scale.setScalar(.8);
     return { object: group(bee), roof: true, update(time) {
       // It sits, and now and then it takes off for a moment
       const up = smooth((Math.sin(time * .55) - .1) / .6);
-      bee.position.set(Math.sin(time * .9) * .6 * up, 1.25 + up * (.8 + Math.sin(time * 2.1) * .2), .4);
+      bee.position.set(Math.sin(time * .9) * .6 * up, .74 + up * (.7 + Math.sin(time * 2.1) * .2), .4);
       bee.rotation.set(.1, -.35 + Math.sin(time * .5) * .4, Math.sin(time * 1.4) * .08 * up);
       wings.forEach(h => { h.rotation.z = h.userData.s * (.45 + Math.sin(time * 42) * (.08 + .45 * up)); });
     } };

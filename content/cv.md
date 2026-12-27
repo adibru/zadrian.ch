@@ -228,7 +228,7 @@ Integrated an acquired company into the department and led a full website redesi
 - Logo: puzzle
 - Detail: 2020-10, home office
 - Detail: 2021-10, customer project
-- Story: 2022-11, ChatGPT is released
+- Story: 2022-11
 - Colour: #1e5a96
 - Scenery: containers
 
@@ -271,6 +271,5 @@ Co-led a team of 18 platform engineers, with a focus on developing the division 
 - Scenery: towers
 - Story: 2026-12, AI Defence
 - Detail: 2026-02, bee
-- Board: 2026-12, shirudo
 
 Current role in the security business group, where AI Defence is a big focus.

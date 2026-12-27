@@ -23,13 +23,13 @@ export async function createScene(host, { entries, name, leagues, total, labels,
 
   // Logos named in the Markdown. A missing one falls back to the written sign.
   const images = {};
-  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo), ...e.boards.map(x => x.logo)]).filter(Boolean))].map(async name => {
+  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo)]).filter(Boolean))].map(async name => {
     const url = logoUrl(name), img = new Image();
     if (!url) return console.warn(`No file for the logo "${name}" in content/logos.`);
     img.src = url;
     try { await img.decode(); images[name] = img; } catch { console.warn(`The logo "${name}" could not be read.`); }
   }));
-  for (const e of entries) { e.image = images[e.logo] ?? null; for (const x of [...e.stops, ...e.boards]) x.image = images[x.logo] ?? null; }
+  for (const e of entries) { e.image = images[e.logo] ?? null; for (const x of e.stops) x.image = images[x.logo] ?? null; }
 
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(45, 1, .3, 1600);
   scene.fog = new T.Fog('#ffffff', 50, 170);
@@ -416,20 +416,6 @@ export async function createScene(host, { entries, name, leagues, total, labels,
     if (road) { road.updateWorldMatrix(true, false); meadow.clear(road.matrixWorld); }
     return { object, update, t: d.t, range: d.kind === 'planes' ? 60 : 190 };
   }));
-  // Boards with nothing but a logo, on the left where school used to be
-  for (const x of entries.flatMap(e => e.boards)) {
-    if (!x.image) continue;
-    const ratio = x.image.naturalWidth / x.image.naturalHeight, w = LIGHT ? 3.7 : 8, h = Math.min(w, w / ratio + .9), map = signTexture(1024, Math.round(1024 * h / w), (c, a, b) => {
-      const k = Math.min(a * .84 / x.image.naturalWidth, b * .74 / x.image.naturalHeight), iw = x.image.naturalWidth * k, ih = x.image.naturalHeight * k;
-      c.fillStyle = '#ffffff';
-      c.fillRect(0, 0, a, b);
-      c.drawImage(x.image, (a - iw) / 2, (b - ih) / 2, iw, ih);
-    });
-    const g = group(box(w + .24, h + .24, .16, '#0d1f3c', 0, 2.4 + h / 2, 0), mesh(new T.PlaneGeometry(w, h), kit('#ffffff', { map }), 0, 2.4 + h / 2, .1), ...[-.36, .36].map(k => box(.18, 2.6, .18, '#39465a', w * k, 1.2, 0)));
-    g.position.copy(at(x.t, LIGHT ? -4.1 : -8.6));
-    g.rotation.y = .2;
-    scene.add(g);
-  }
   const maskFrom = Math.min(Infinity, ...entries.flatMap(e => e.details.filter(d => d.kind === 'masks').map(d => d.t)));
 
   // ---------- The story of AI: one thread from the first "Story" line in the Markdown to the last

@@ -90,7 +90,7 @@ function drawChart() {
     out.push(r);
   }
   const diamond = (t, y, r, fill) => s('path', { d: `M${X(t)} ${y - r}l${r} ${r}l${-r} ${r}l${-r} ${-r}z`, fill, stroke: '#0d1f3c', 'stroke-width': 2 });
-  for (const x of milestones) { const n = diamond(x.t, mid(x.entry), 6.5 * k, '#fff'); n.append(s('title', {}, x.text)); out.push(n); }
+  for (const x of milestones) { const n = diamond(x.t, mid(x.entry), 6.5 * k, '#f2bd3a'); n.append(s('title', {}, x.text)); out.push(n); }
   for (const e of entries) for (const x of e.stops) { const n = s('rect', { x: X(x.start), y: mid(e) - 2 * k, width: X(x.end) - X(x.start), height: 4 * k, rx: 2 * k, fill: '#fff' }); n.append(s('title', {}, x.text)); out.push(n); }
   const step = width < 500 ? 5 : width < 900 ? 2 : 1;
   for (let y = Math.ceil(FROM); y <= TO; y++) if (y % step === 0 && X(y) < width - 16) out.push(s('text', { x: X(y), y: h - 3, 'text-anchor': 'middle' }, width < 1500 && step === 1 ? `’${String(y).slice(2)}` : y));

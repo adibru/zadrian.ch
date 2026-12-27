@@ -1,4 +1,4 @@
-// The story of AI beside the work track. It starts as one question in a chat, branches into a network that keeps growing,
+// The story of AI beside the work track. It starts as one thread, branches into a network that keeps growing,
 // and reaches a shield: what belongs there passes in good order, what attacks it bounces off.
 import * as T from 'three';
 import { box, group, kit, mesh, put, signTexture } from './models.js';
@@ -22,14 +22,6 @@ function caption(text, w, h, ground, ink) {
   });
 }
 
-const roundRect = (w, h, r, tail) => {
-  const s = new T.Shape(), x = w / 2, y = h / 2;
-  s.moveTo(-x + r, -y);
-  if (tail) { s.lineTo(-x + 1, -y); s.lineTo(-x + .7, -y - .8); s.lineTo(-x + 1.8, -y); }
-  s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y);
-  s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y);
-  return s;
-};
 const slab = (shape, depth) => new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3, curveSegments: 16 });
 
 export function aiStory(chapters, { at, until, side }) {
@@ -74,16 +66,6 @@ export function aiStory(chapters, { at, until, side }) {
   const attacks = new T.InstancedMesh(new T.OctahedronGeometry(.26), new T.MeshStandardMaterial({ color: '#e0202c', emissive: '#e0202c', emissiveIntensity: .5, roughness: .4 }), ATTACKS);
   for (const m of [balls, lines, pulses, attacks]) { m.castShadow = m !== pulses; m.frustumCulled = false; object.add(m); }
 
-  // The first question, in a chat bubble with three dots that are still typing
-  const bubble = group(mesh(slab(roundRect(4.6, 2, .45, true), .22), '#ffffff', 0, 0, -.11));
-  const words = new T.Mesh(new T.PlaneGeometry(4, 1.15), new T.MeshBasicMaterial({ map: caption(first.text, 960, 276, '#ffffff', '#3b2a78') }));
-  words.position.set(0, .26, .18);
-  const dots = [-.4, 0, .4].map(x => mesh(new T.SphereGeometry(.12, 14, 10), '#7a4fe0', x, -.62, .2));
-  bubble.add(words, ...dots);
-  put(bubble, 0, 0, 0, -.22);
-  bubble.position.copy(centre(first.t, 3.4));
-  object.add(bubble);
-
   // The shield
   const outline = (s, h) => { s.moveTo(0, h); s.bezierCurveTo(.9 * h * .6, h * .82, h * .72, h * .78, h * .8, h * .74); s.bezierCurveTo(h * .84, -.1 * h, h * .55, -h * .75, 0, -h); s.bezierCurveTo(-h * .55, -h * .75, -h * .84, -.1 * h, -h * .8, h * .74); s.bezierCurveTo(-h * .72, h * .78, -.9 * h * .6, h * .82, 0, h); return s; };
   const rim = outline(new T.Shape(), 3.1);
@@ -106,10 +88,8 @@ export function aiStory(chapters, { at, until, side }) {
       nodes.forEach((n, i) => { o.position.copy(n.p); o.quaternion.identity(); o.scale.setScalar(Math.max(.001, n.r * grown(n, t))); o.updateMatrix(); balls.setMatrixAt(i, o.matrix); });
       edges.forEach(({ a, b }, i) => { const k = Math.max(.001, grown(b, t)); v.copy(b.p).sub(a.p); const long = v.length(); o.position.copy(a.p).addScaledVector(v, k / 2); o.quaternion.setFromUnitVectors(up, v.normalize()); o.scale.set(k, long * k, k); o.updateMatrix(); lines.setMatrixAt(i, o.matrix); });
       balls.instanceMatrix.needsUpdate = lines.instanceMatrix.needsUpdate = true;
-      bubble.scale.setScalar(Math.max(.001, smooth((t + 1.6 - first.t) / .3)));
       shield.scale.setScalar(Math.max(.001, smooth((t + 1.5 - last.t) / .3)));
     }
-    dots.forEach((d, i) => { d.position.y = -.62 + Math.max(0, Math.sin(time * 5 - i * .9)) * .14; });
     const near = edges.filter(e => e.b.t > t - .6 && e.b.t < t + AHEAD - .1);
     for (let i = 0; i < PULSES; i++) {
       const e = near.length ? near[(i * 17 + Math.floor(time * .9 + i * .37)) % near.length] : null, k = (time * .9 + i * .37) % 1;

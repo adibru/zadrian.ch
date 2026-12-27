@@ -52,7 +52,6 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Project steps: Plan, Build, Handover
 - Layers: Kubernetes, Open source, Customer platform
 - Platform: Platform engineering
-- Environments: Public cloud, Private cloud, Own servers
 - AI layers: Kubernetes, AI workloads
 - Milestone: Milestone
 - Months: January February March April May June July August September October November December
