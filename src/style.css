@@ -43,7 +43,7 @@ header .name{font-size:24px;text-decoration:none}
 .track p{font-size:15px}
 .track.main p+p{margin-top:6px}
 .stats,.milestone{font-weight:600}
-.reached{margin:6px 0 4px;padding:9px 12px;border-radius:5px;background:linear-gradient(135deg,#f9dd7d,#e6ad1f);border:1px solid #b9830e;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}
+.reached{margin:6px 0 4px;padding:9px 12px;border-radius:5px;background:linear-gradient(135deg,#f9dd7d,#e6ad1f);box-shadow:inset 0 0 0 1px #b9830e;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}
 .track.off{color:var(--soft)}
 .track.off::before{opacity:.25}
 .track h2:nth-of-type(n+2){margin-top:8px}
