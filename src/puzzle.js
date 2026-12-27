@@ -23,6 +23,29 @@ function board(text, w, h, ground, ink = '#ffffff') {
   return new T.Mesh(new T.PlaneGeometry(w, h), kit('#ffffff', { map }));
 }
 
+// A layer of a platform. It shows its words, or a logo on a white disc when the Markdown says "logo some-name".
+// A logo needs more height than a line of text. Stacks the layers and returns them with the height of the stack.
+function pile(names, size, colours, images, high) {
+  let top = 0;
+  const layers = names.map((name, i) => {
+    const [w, d] = size(i), logo = name.match(/^logo (\S+)$/)?.[1], image = images[logo], h = image ? high * 1.5 : high, o = group(box(w, h, d, colours[i]), box(w + .08, .1, d + .08, '#ffffff', 0, h / 2 - .02, 0));
+    bake(o);
+    if (image) {
+      const map = signTexture(512, 512, (c, W) => {
+        const k = W * .66 / Math.max(image.naturalWidth, image.naturalHeight), iw = image.naturalWidth * k, ih = image.naturalHeight * k;
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, W, W);
+        c.drawImage(image, (W - iw) / 2, (W - ih) / 2, iw, ih);
+      });
+      o.add(put(new T.Mesh(new T.CircleGeometry(h * .44, 40), kit('#ffffff', { map })), 0, -.05, d / 2 + .02));
+    } else if (name) o.add(put(board(logo ?? name, w * .9, high * .8, colours[i]), 0, -.03, d / 2 + .02));
+    const y = top + h / 2 + .04;
+    top += h + .06;
+    return { o, y, z: -i * .45 };
+  });
+  return { layers, top };
+}
+
 // A container seen from its long side
 function cargo(colour) {
   const g = group(box(4.2, 1.75, 1.9, colour, 0, .95, 0), box(4.28, .1, 1.98, colour, 0, 1.84, 0), box(4.28, .1, 1.98, colour, 0, .08, 0));
@@ -96,8 +119,8 @@ const padlock = () => {
 
 const DETAILS = {
   // A project at a customer. You advise with the plan in hand, your crew builds, and the customer ends up with a platform.
-  // It stands on Kubernetes, then open source. The words of the layers run from the ground up.
-  'customer project'({ labels }) {
+  // It stands on Kubernetes, then open source. The words and logos of the layers run from the ground up.
+  'customer project'({ labels, images }) {
     const steps = list(labels['Project steps']), names = list(labels.Layers), colours = [KUBE, '#17804a', '#0d1f3c'];
     const glass = kit('#9cc3d8', { roughness: .1, metalness: .2, envMapIntensity: 2.4 });
     const office = group(box(10, 7.4, 6, '#d9d3c6', 0, 3.7, 0), box(10.4, .35, 6.4, '#8d8779', 0, 7.5, 0), box(1.7, 2.5, .2, '#39465a', 0, 1.25, 3));
@@ -118,14 +141,9 @@ const DETAILS = {
     });
     frame.add(put(box(4.16, .1 + steps.length * .78, .04, '#ffffff'), 0, 1.18 + steps.length * .39, .06));
     put(frame, 0, 0, 1.5, -.16);
-    const layers = names.slice(0, 3).map((n, i) => {
-      const w = 6.6 - i * .5, d = 4.6 - i * .9, o = group(box(w, 1.24, d, colours[i]), box(w + .08, .1, d + .08, '#ffffff', 0, .6, 0));
-      bake(o);
-      o.add(put(board(n, w * .92, 1, colours[i]), 0, -.03, d / 2 + .02));
-      return { o, y: .66 + i * 1.3, z: -1.3 - i * .45 };
-    });
+    const { layers, top: TOP } = pile(names.slice(0, 3), i => [6.6 - i * .5, 4.6 - i * .9], colours, images, 1.24);
     // What the customer runs on it, and the people who use it
-    const TOP = 1.3 * layers.length + .06, users = [-1.9, 1.9].map((x, i) => put(worker('#e07b2c', i + 2), 6 + x, TOP, -1.5, x * -.2));
+    const users = [-1.9, 1.9].map((x, i) => put(worker('#e07b2c', i + 2), 6 + x, TOP, -1.5, x * -.2));
     const apps = [[-.75, 1.1, '#f2b51b'], [.55, 1.5, '#e07b2c']].map(([x, h, c]) => put(box(1.1, h, 1.1, c), 6 + x, TOP + h / 2, -2.3));
     const builders = [[3, .2, 2.2], [9.6, -.4, -2.2], [8.6, 2, 3.4]].map(([x, z, r], i) => put(worker(COATS[i], i), x, 0, z, r));
     const g = group(office, frame, ...layers.map(l => l.o), ...users, ...apps, ...builders, put(advice(), -3.6, 0, 2.6));
@@ -135,7 +153,7 @@ const DETAILS = {
       // The last step is ticked just before you pass
       const p = (t + (LIGHT ? 1.3 : 1.05)) / .8, done = smooth((p - .82) / .1);
       ticks.forEach((o, i) => o.scale.setScalar(Math.max(.001, smooth((p - (i + .7) / ticks.length) / .12))));
-      layers.forEach(({ o, y, z }, i) => { const k = smooth((p - .26 - i * .15) / .16); o.visible = k > .001; o.position.set(6, y + (1 - k) * 7, z); });
+      layers.forEach(({ o, y, z }, i) => { const k = smooth((p - .26 - i * .15) / .16); o.visible = k > .001; o.position.set(6, y + (1 - k) * 7, z - 1.3); });
       [...users, ...apps].forEach(o => { o.visible = done > .01; o.scale.setScalar(Math.max(.01, done)); });
       users.forEach((o, i) => { o.position.y = TOP + Math.max(0, Math.sin(time * 4 + i)) * .15; });
       builders.forEach((o, i) => { o.position.y = Math.max(0, Math.sin(time * 5 + i)) * .08 * (1 - done); });
@@ -181,15 +199,10 @@ const DETAILS = {
     } };
   },
   // AI workloads need a platform too: graphics cards on Kubernetes, fed by the network of the AI story across the track
-  'AI workloads'({ labels }) {
+  'AI workloads'({ labels, images }) {
     const names = list(labels['AI layers']), colours = [KUBE, '#6b45d6'], X = LIGHT ? -6.4 : -11, size = LIGHT ? .62 : 1;
-    const layers = names.slice(0, 2).map((n, i) => {
-      const w = 9.4 - i * .8, d = 4.8 - i * .9, o = group(box(w, 1.34, d, colours[i]), box(w + .08, .1, d + .08, '#ffffff', 0, .66, 0));
-      bake(o);
-      o.add(put(board(n, w * .8, 1.1, colours[i]), 0, -.03, d / 2 + .02));
-      return { o, y: .7 + i * 1.4, z: -i * .45 };
-    });
-    const TOP = 1.4 * layers.length + .06, glow = kit('#b79bff', { emissive: '#8b5cf6', emissiveIntensity: 1.1 }), fans = [];
+    const { layers, top: TOP } = pile(colours.map((_, i) => names[i] ?? ''), i => [9.4 - i * .8, 4.8 - i * .9], colours, images, 1.34);
+    const glow = kit('#b79bff', { emissive: '#8b5cf6', emissiveIntensity: 1.1 }), fans = [];
     const cards = [-2.8, 0, 2.8].map(x => {
       const card = bake(group(box(2.4, 1.7, .9, '#1c2333', 0, .9, 0), box(2.44, .1, .94, glow, 0, 1.72, 0), box(2.44, .1, .94, glow, 0, .1, 0)));
       for (const f of [-.58, .58]) {

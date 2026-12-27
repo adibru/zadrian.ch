@@ -23,7 +23,7 @@ export async function createScene(host, { entries, name, leagues, total, labels,
 
   // Logos named in the Markdown. A missing one falls back to the written sign.
   const images = {};
-  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo)]).filter(Boolean))].map(async name => {
+  await Promise.all([...new Set(entries.flatMap(e => [e.logo, ...e.stops.map(x => x.logo)]).concat([...`${labels.Layers},${labels['AI layers']}`.matchAll(/logo ([\w-]+)/g)].map(m => m[1])).filter(Boolean))].map(async name => {
     const url = logoUrl(name), img = new Image();
     if (!url) return console.warn(`No file for the logo "${name}" in content/logos.`);
     img.src = url;
@@ -408,7 +408,7 @@ export async function createScene(host, { entries, name, leagues, total, labels,
   // ---------- Details of the time
   const DETAILS = { ...DETAIL, ...PUZZLE };
   const details = entries.flatMap(e => e.details.filter(d => DETAILS[d.kind]).map(d => {
-    const { object, update, road, roof } = DETAILS[d.kind]({ labels });
+    const { object, update, road, roof } = DETAILS[d.kind]({ labels, images });
     object.position.add(at(d.t));
     // On one of the towers beside the start of the entry, see "towers" in models.js
     if (roof) { const b = new T.Group(); b.position.copy(at(e.start + .2, 18)); b.rotation.y = -.3; b.add(new T.Object3D()); b.children[0].position.set(-2.7, 6.55, 0); b.updateMatrixWorld(true); b.children[0].getWorldPosition(object.position); }

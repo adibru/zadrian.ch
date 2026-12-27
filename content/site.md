@@ -50,8 +50,8 @@ Every other word on the site. Change the text after the colon and keep the name 
 - Tunnel: San Gottardo
 - Project: Customer project
 - Project steps: Plan, Build, Handover
-- Layers: Kubernetes, Open source, Customer platform
+- Layers: logo kubernetes, logo open-source, Customer platform
 - Platform: Platform engineering
-- AI layers: Kubernetes, AI workloads
+- AI layers: logo kubernetes
 - Milestone: Milestone
 - Months: January February March April May June July August September October November December

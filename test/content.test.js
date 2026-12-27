@@ -56,6 +56,7 @@ test('milestones and stops are read and checked', () => {
 test('every logo named in the Markdown has a file', () => {
   const files = readdirSync(new URL('../content/logos/', import.meta.url)).map(f => f.replace(/\.\w+$/, ''));
   for (const e of cv.entries) for (const name of [e.logo, ...e.stops.map(x => x.logo)]) if (name) assert.ok(files.includes(name), name);
+  for (const [, name] of `${labels.Layers},${labels['AI layers']}`.matchAll(/logo ([\w-]+)/g)) assert.ok(files.includes(name), name);
 });
 
 test('games are added up by league, playoffs included and juniors left out', () => {
